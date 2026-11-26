@@ -7,6 +7,8 @@ import { OrderUpdatePage } from '@/modules/orders/pages/order-update-page';
 import { OrderListPage } from '@/modules/orders/pages/order-list-page';
 import { ProductCreatePage, ProductEditPage, ProductListPage } from '@/modules/products/pages';
 import { SuppliersPage } from '@/modules/supplier-order/pages/suppliers-page';
+import { SupplierOrdersPage } from '@/modules/supplier-order/pages/supplier-orders-page';
+import { SupplierOrderFormPage } from '@/modules/supplier-order/pages/supplier-order-form-page';
 
 import { createBrowserRouter, Navigate } from 'react-router';
 
@@ -35,7 +37,15 @@ export const appRouter = createBrowserRouter([
           { path: 'editar/:id', Component: OrderUpdatePage }
         ]
       },
-      { path: 'proveedores', Component: SuppliersPage }
+      { path: 'proveedores', Component: SuppliersPage },
+      {
+        path: 'compras',
+        children: [
+          { index: true, Component: SupplierOrdersPage },
+          { path: 'crear', Component: SupplierOrderFormPage },
+          { path: 'editar/:id', Component: SupplierOrderFormPage }
+        ]
+      }
     ]
   },
   {

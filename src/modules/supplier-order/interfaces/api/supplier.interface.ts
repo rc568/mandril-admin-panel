@@ -35,7 +35,7 @@ export interface SupplierMutationRequest {
   body: SupplierPayload;
 }
 
-export interface CreateSupplierRequest extends SupplierMutationRequest {}
+export type CreateSupplierRequest = SupplierMutationRequest;
 
 export interface UpdateSupplierRequest extends Omit<SupplierMutationRequest, 'body'> {
   id: string;
