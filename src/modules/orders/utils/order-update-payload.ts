@@ -62,7 +62,7 @@ export const getOrderUpdatePayload = (data: UpdateOrderForm, initialValues: Upda
   const documentNumberTypeChanged = documentNumberType !== initialValues.client?.documentNumberType;
   const documentNumberChanged = documentNumber !== initialValues.client?.documentNumber;
 
-  if ((documentNumberTypeChanged || documentNumberChanged) && documentNumberType && documentNumber) {
+  if ((documentNumberTypeChanged || documentNumberChanged) && documentNumberType) {
     client.documentNumberType = documentNumberType;
     client.documentNumber = documentNumber;
   }

@@ -1,6 +1,6 @@
 import { z } from '@/lib/zod';
 import { baseStringSchema, emptyToUndefined, smallIntPositive } from '@/lib/zod/zod-helpers';
-import { CLIENT_ONLY_DOCUMENT_TYPE_KEYS, ORDER_STATUS } from '../constants/order.constants';
+import { CLIENT_ONLY_DOCUMENT_TYPE_KEYS, DOCUMENT_FOR_UPDATE_TYPE, ORDER_STATUS } from '../constants/order.constants';
 import { messages } from '../constants/order.messages';
 
 const ORDER_CREATE_STATUSES = ORDER_STATUS.filter((status) => status !== 'CANCELLED');
@@ -167,7 +167,12 @@ export const updateOrderSchema = z
     status: z.enum(ORDER_UPDATE_STATUSES).optional(),
     observation: emptyToUndefined(baseStringSchema.optional()),
     products: z.array(saleOrderProductSchema).nonempty().optional(),
-    client: clientSchema.optional()
+    client: clientSchema
+      .omit({ documentNumberType: true })
+      .extend({
+        documentNumberType: z.enum(DOCUMENT_FOR_UPDATE_TYPE).optional()
+      })
+      .optional()
   })
   .check(({ value, issues }) => {
     if (value.products) {
