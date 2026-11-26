@@ -186,6 +186,39 @@ export const updateOrderSchema = z
         });
       }
     }
+
+    if (value.client) {
+      if (value.client.documentNumberType === 'SIN DOCUMENTO' && value.client.documentNumber) {
+        issues.push({
+          code: 'custom',
+          input: value.client.documentNumber,
+          message: messages.VALIDATION.CLIENT_DOCUMENT_NUMBER_NOT_ALLOWED,
+          path: ['client', 'documentNumber']
+        });
+      }
+
+      if (
+        value.client.documentNumberType &&
+        value.client.documentNumberType !== 'SIN DOCUMENTO' &&
+        !value.client.documentNumber
+      ) {
+        issues.push({
+          code: 'custom',
+          input: value.client.documentNumber,
+          message: messages.VALIDATION.CLIENT_DOCUMENT_NUMBER_REQUIRED,
+          path: ['client', 'documentNumber']
+        });
+      }
+
+      if (value.client.documentNumber && !value.client.documentNumberType) {
+        issues.push({
+          code: 'custom',
+          input: value.client.documentNumberType,
+          message: messages.VALIDATION.CLIENT_DOCUMENT_TYPE_REQUIRED,
+          path: ['client', 'documentNumber']
+        });
+      }
+    }
   });
 
 export const updateRelatedOrderSchema = z.object({

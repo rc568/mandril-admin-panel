@@ -35,6 +35,7 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
     control,
     register,
     setValue,
+    trigger,
     formState: { errors }
   } = form;
   const { fields: productFields, append, remove } = useFieldArray({ control, name: 'products' });
@@ -127,20 +128,20 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
             <SelectField
               label="Tipo de documento del cliente"
               value={documentTypeField.value ?? ''}
-              onChange={(e) => {
+              onChange={async (e) => {
                 if (e === 'SIN DOCUMENTO') {
-                  setValue('client.documentNumber', '', { shouldDirty: true, shouldValidate: true, shouldTouch: true });
+                  setValue('client.documentNumber', '', { shouldValidate: true, shouldDirty: true });
+                  documentTypeField.onChange(e);
+                  await trigger(['client.documentNumber', 'client.documentNumberType']);
+                  return;
                 }
                 documentTypeField.onChange(e);
               }}
               error={errors.client?.documentNumberType?.message}
-              options={[
-                // { id: '__clear__', label: 'SIN COMPROBANTE' },
-                ...DOCUMENT_FOR_UPDATE_TYPE.map((documentType) => ({
-                  id: documentType,
-                  label: CLIENT_DOCUMENT_TYPE_CONFIG[documentType].label
-                }))
-              ]}
+              options={DOCUMENT_FOR_UPDATE_TYPE.map((documentType) => ({
+                id: documentType,
+                label: CLIENT_DOCUMENT_TYPE_CONFIG[documentType].label
+              }))}
             />
 
             <InputField
