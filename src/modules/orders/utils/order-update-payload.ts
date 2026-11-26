@@ -3,6 +3,9 @@ import type { UpdateOrderForm } from '../interfaces/ui/update-order-form.interfa
 
 const CLIENT_FIELDS = ['contactName', 'email', 'phoneNumber1', 'phoneNumber2'] as const;
 
+const normalizeDocumentNumberType = (value?: string) => (value === 'SIN DOCUMENTO' ? undefined : value);
+const normalizeDocumentNumber = (value?: string) => value || undefined;
+
 interface Result {
   payload: UpdateOrderPayload;
   hasUnsupportedClearing: boolean;
@@ -59,8 +62,11 @@ export const getOrderUpdatePayload = (data: UpdateOrderForm, initialValues: Upda
 
   const documentNumberType = data.client?.documentNumberType;
   const documentNumber = data.client?.documentNumber;
-  const documentNumberTypeChanged = documentNumberType !== initialValues.client?.documentNumberType;
-  const documentNumberChanged = documentNumber !== initialValues.client?.documentNumber;
+  const documentNumberTypeChanged =
+    normalizeDocumentNumberType(documentNumberType) !==
+    normalizeDocumentNumberType(initialValues.client?.documentNumberType);
+  const documentNumberChanged =
+    normalizeDocumentNumber(documentNumber) !== normalizeDocumentNumber(initialValues.client?.documentNumber);
 
   if ((documentNumberTypeChanged || documentNumberChanged) && documentNumberType) {
     client.documentNumberType = documentNumberType;

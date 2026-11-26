@@ -29,7 +29,7 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
   const { form, onSubmit, isPending, isNoChangesTooltipOpen } = useOrderUpdateSubmit({
     orderId: order.id,
     defaultValues,
-    onUpdateSuccess: () => navigate('/ventas')
+    onUpdateSuccess: () => navigate(`/ventas/editar/${order.id}`)
   });
   const {
     control,
