@@ -58,6 +58,7 @@ export const CLIENT_DOCUMENT_TYPE_CONFIG: Record<IdentityDocumentType, { label: 
   OTRO: { label: 'Otro' }
 };
 export const CLIENT_DOCUMENT_TYPE_KEYS = Object.keys(CLIENT_DOCUMENT_TYPE_CONFIG) as IdentityDocumentType[];
+export const DOCUMENT_FOR_UPDATE_TYPE = CLIENT_DOCUMENT_TYPE_KEYS.filter((key) => key !== 'RUC');
 export const CLIENT_ONLY_DOCUMENT_TYPE_KEYS = CLIENT_DOCUMENT_TYPE_KEYS.filter(
   (document) => document !== 'RUC' && document !== 'SIN DOCUMENTO'
 );

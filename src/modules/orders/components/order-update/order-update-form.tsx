@@ -8,7 +8,7 @@ import { FormProvider, useController, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import {
   CLIENT_DOCUMENT_TYPE_CONFIG,
-  CLIENT_ONLY_DOCUMENT_TYPE_KEYS,
+  DOCUMENT_FOR_UPDATE_TYPE,
   ORDER_STATUS_OPTIONS_ARRAY
 } from '../../constants/order.constants';
 import { messages } from '../../constants/order.messages';
@@ -34,7 +34,8 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
   const {
     control,
     register,
-    formState: { errors },
+    setValue,
+    formState: { errors }
   } = form;
   const { fields: productFields, append, remove } = useFieldArray({ control, name: 'products' });
   const { field: statusField } = useController({ name: 'status', control });
@@ -126,12 +127,20 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
             <SelectField
               label="Tipo de documento del cliente"
               value={documentTypeField.value ?? ''}
-              onChange={documentTypeField.onChange}
+              onChange={(e) => {
+                if (e === 'SIN DOCUMENTO') {
+                  setValue('client.documentNumber', '', { shouldDirty: true, shouldValidate: true, shouldTouch: true });
+                }
+                documentTypeField.onChange(e);
+              }}
               error={errors.client?.documentNumberType?.message}
-              options={CLIENT_ONLY_DOCUMENT_TYPE_KEYS.map((documentType) => ({
-                id: documentType,
-                label: CLIENT_DOCUMENT_TYPE_CONFIG[documentType].label
-              }))}
+              options={[
+                // { id: '__clear__', label: 'SIN COMPROBANTE' },
+                ...DOCUMENT_FOR_UPDATE_TYPE.map((documentType) => ({
+                  id: documentType,
+                  label: CLIENT_DOCUMENT_TYPE_CONFIG[documentType].label
+                }))
+              ]}
             />
 
             <InputField
@@ -139,7 +148,7 @@ export const OrderUpdateForm = ({ order, salesChannelId }: Props) => {
               {...register('client.documentNumber')}
               placeholder="Número de documento"
               autoComplete="off"
-              disabled={!documentTypeField.value}
+              disabled={!documentTypeField.value || documentTypeField.value === 'SIN DOCUMENTO'}
               error={errors.client?.documentNumber?.message}
             />
           </div>

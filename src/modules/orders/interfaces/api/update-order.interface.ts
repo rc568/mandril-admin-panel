@@ -1,4 +1,4 @@
-import type { ClientDocumentType } from '@/services/client/interfaces/client.interface';
+import type { IdentityDocumentType } from '@/constants/interfaces/document.interface';
 import type { Order, OrderProductType, OrderStatus } from './order.interface';
 
 // Order updates only support SALE lines, RETURN lines are rejected by the service.
@@ -14,7 +14,7 @@ interface UpdateOrderClientInput {
   email?: string;
   phoneNumber1?: string;
   phoneNumber2?: string;
-  documentNumberType?: ClientDocumentType;
+  documentNumberType?: Exclude<IdentityDocumentType, 'RUC'>;
   documentNumber?: string;
 }
 
