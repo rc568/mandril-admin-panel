@@ -1,0 +1,198 @@
+import { formatDate } from '@/lib/date-utils';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
+import { useSupplierMutation, useSupplierOrder } from '@/hooks/query/supplier-order';
+import { ArrowRight, Pencil } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import type { SupplierOrder, SupplierOrderStatus } from '../interfaces/api';
+import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
+
+interface Props {
+  order: SupplierOrder | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const STATUS_LABEL: Record<SupplierOrderStatus, string> = {
+  PREPARING: 'En preparación',
+  IN_TRANSIT: 'En camino',
+  PARTIALLY_RECEIVED: 'Recepción parcial',
+  RECEIVED: 'Recibida',
+  CANCELLED: 'Cancelada'
+};
+
+export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) => {
+  const navigate = useNavigate();
+  const { data: latestOrder, isLoading } = useSupplierOrder(open ? order?.id : undefined);
+  const { markInTransit, cancelOrder } = useSupplierMutation();
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  if (!order) return null;
+  const current = latestOrder ?? order;
+  const isEditable = current.status === 'PREPARING' || current.status === 'IN_TRANSIT';
+  const isPurchase = current.type === 'PURCHASE' && current.products.every((product) => product.type === 'PURCHASE');
+  const isPending = markInTransit.isPending || cancelOrder.isPending;
+
+  return (
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent className="overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b px-6">
+            <SheetTitle>DETALLE DE ORDEN DE COMPRA</SheetTitle>
+            <SheetDescription>
+              <span className="block">
+                {current.supplier.name} · {current.id.slice(0, 8)}
+              </span>
+              <span className="block">
+                {formatDate(current.createdAt)} · {STATUS_LABEL[current.status]}
+              </span>
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-5 px-6 pb-8">
+            {isLoading && <p className="text-xs text-muted-foreground">Actualizando información...</p>}
+            <section className="grid gap-3 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
+              <div>
+                <p className="text-xs text-muted-foreground">Moneda</p>
+                <p>{current.currency ?? 'Sin dato'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Pago al proveedor</p>
+                <p>
+                  {current.supplierPaymentAmount === null
+                    ? 'Sin dato'
+                    : formatSupplierOrderCurrency(current.supplierPaymentAmount, current.currency ?? 'PEN')}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Tipo de cambio proyectado</p>
+                <p>{current.projectedExchangeRate ?? 'Sin definir'}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Revisión de recepciones</p>
+                <p>{current.reviewStatus ?? 'Sin dato'}</p>
+              </div>
+              {current.trackingNumber && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Seguimiento</p>
+                  <p>{current.trackingNumber}</p>
+                </div>
+              )}
+              {current.importPolicy && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Política de importación</p>
+                  <p>{current.importPolicy}</p>
+                </div>
+              )}
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="font-semibold">Productos ({current.products.length})</h2>
+              <div className="divide-y rounded-lg border px-4">
+                {current.products.map((product) => (
+                  <div key={product.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                    <div>
+                      <p className="font-medium">{product.productVariant.productParent.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {product.productVariant.code} · {product.type === 'PURCHASE' ? 'Compra' : 'Compensación'} ·{' '}
+                        {product.quantityOrdered} unidades
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p>
+                        {product.unitPrice === null
+                          ? 'Sin precio'
+                          : formatSupplierOrderCurrency(product.unitPrice, current.currency ?? 'PEN')}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Subtotal:{' '}
+                        {product.subtotalPrice
+                          ? formatSupplierOrderCurrency(product.subtotalPrice, current.currency ?? 'PEN')
+                          : '—'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            {current.observation && (
+              <section className="space-y-2">
+                <h2 className="font-semibold">Observaciones</h2>
+                <p className="rounded-lg border bg-muted/30 p-4 text-sm">{current.observation}</p>
+              </section>
+            )}
+            <Separator />
+            <div className="grid gap-2 sm:grid-cols-2">
+              {isEditable && isPurchase && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isPending}
+                  onClick={() => {
+                    onOpenChange(false);
+                    navigate(`/compras/editar/${current.id}`);
+                  }}
+                >
+                  <Pencil className="size-4" />
+                  Editar orden
+                </Button>
+              )}
+              {current.status === 'PREPARING' && (
+                <Button type="button" disabled={isPending} onClick={() => markInTransit.mutate({ id: current.id })}>
+                  <ArrowRight className="size-4" />
+                  Marcar en camino
+                </Button>
+              )}
+              {isEditable && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={isPending}
+                  onClick={() => setIsCancelDialogOpen(true)}
+                >
+                  Cancelar orden
+                </Button>
+              )}
+              {!isPurchase && (
+                <p className="text-xs text-muted-foreground">
+                  La edición de órdenes de compensación estará disponible cuando el flujo de incidencias esté habilitado
+                  en el backend.
+                </p>
+              )}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Dialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Cancelar esta orden?</DialogTitle>
+            <DialogDescription>Esta acción cierra la orden y no se puede revertir desde el frontend.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setIsCancelDialogOpen(false)}>
+              Volver
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={cancelOrder.isPending}
+              onClick={() => cancelOrder.mutate({ id: current.id }, { onSuccess: () => setIsCancelDialogOpen(false) })}
+            >
+              {cancelOrder.isPending ? 'Cancelando...' : 'Confirmar cancelación'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};

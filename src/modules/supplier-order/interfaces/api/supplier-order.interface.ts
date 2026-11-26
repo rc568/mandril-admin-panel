@@ -116,13 +116,13 @@ export interface CreateSupplierOrderRequest {
 }
 
 export interface UpdateSupplierOrderRequest extends SupplierOrderRequest {
-  body: Partial<SupplierOrderPayload>;
+  body: Omit<Partial<SupplierOrderPayload>, 'type'>;
 }
 
 export interface UpdateProjectedExchangeRateRequest extends SupplierOrderRequest {
   body: { projectedExchangeRate: number | null };
 }
 
-export interface SupplierOrderActionRequest extends SupplierOrderRequest {}
+export type SupplierOrderActionRequest = SupplierOrderRequest;
 
 export type SupplierOrderResponse = SupplierOrder;
