@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
-import { Building2, FileText, Home, Package, Plane, Settings, ShoppingCart } from 'lucide-react';
+import { Building2, FileText, Home, Package, Plane, Settings, ShoppingCart, Truck, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 const menuItems = [
@@ -30,6 +30,16 @@ const menuItems = [
     title: 'Ventas',
     url: '/ventas',
     icon: ShoppingCart
+  },
+  {
+    title: 'Órdenes de compra',
+    url: '/compras',
+    icon: Truck
+  },
+  {
+    title: 'Proveedores',
+    url: '/proveedores',
+    icon: Users
   },
   {
     title: 'Cotización',

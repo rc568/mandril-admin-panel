@@ -6,6 +6,7 @@ import { DashboardPage } from '@/modules/dashboard/pages/dashboard-page';
 import { OrderUpdatePage } from '@/modules/orders/pages/order-update-page';
 import { OrderListPage } from '@/modules/orders/pages/order-list-page';
 import { ProductCreatePage, ProductEditPage, ProductListPage } from '@/modules/products/pages';
+import { SuppliersPage } from '@/modules/supplier-order/pages/suppliers-page';
 
 import { createBrowserRouter, Navigate } from 'react-router';
 
@@ -33,7 +34,8 @@ export const appRouter = createBrowserRouter([
           { index: true, Component: OrderListPage },
           { path: 'editar/:id', Component: OrderUpdatePage }
         ]
-      }
+      },
+      { path: 'proveedores', Component: SuppliersPage }
     ]
   },
   {
