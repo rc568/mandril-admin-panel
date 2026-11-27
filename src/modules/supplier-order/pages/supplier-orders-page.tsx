@@ -69,7 +69,7 @@ export const SupplierOrdersPage = () => {
           <Input
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
-            placeholder="Buscar proveedor, seguimiento o política"
+            placeholder="Buscar proveedor, seguimiento o póliza"
             onKeyDown={(event) => event.key === 'Enter' && setFilter('search', searchValue.trim())}
           />
           <Button type="button" aria-label="Buscar órdenes" onClick={() => setFilter('search', searchValue.trim())}>

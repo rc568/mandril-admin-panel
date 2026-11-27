@@ -33,7 +33,6 @@ export const SupplierOrderForm = ({ order, isPending, onSubmit, onCancel }: Prop
       currency: order?.currency ?? 'PEN',
       includesIgv: order?.includesIgv ?? false,
       supplierPaymentAmount: Number(order?.supplierPaymentAmount ?? 0),
-      projectedExchangeRate: order?.projectedExchangeRate ? Number(order.projectedExchangeRate) : null,
       trackingNumber: order?.trackingNumber ?? '',
       importPolicy: order?.importPolicy ?? '',
       observation: order?.observation ?? '',
@@ -73,7 +72,6 @@ export const SupplierOrderForm = ({ order, isPending, onSubmit, onCancel }: Prop
       currency: values.currency,
       includesIgv: values.includesIgv,
       supplierPaymentAmount: values.supplierPaymentAmount,
-      projectedExchangeRate: values.projectedExchangeRate,
       trackingNumber: values.trackingNumber.trim() || null,
       importPolicy: values.importPolicy.trim() || null,
       observation: values.observation.trim() || null,
@@ -129,23 +127,12 @@ export const SupplierOrderForm = ({ order, isPending, onSubmit, onCancel }: Prop
             {...register('supplierPaymentAmount', { valueAsNumber: true })}
             error={errors.supplierPaymentAmount?.message}
           />
-          {currency === 'USD' && (
-            <InputField
-              label="Tipo de cambio proyectado (PEN por USD)"
-              type="number"
-              min="0.000001"
-              step="0.000001"
-              {...register('projectedExchangeRate', { setValueAs: (value) => (value === '' ? null : Number(value)) })}
-              error={errors.projectedExchangeRate?.message}
-            />
-          )}
           <InputField label="Número de seguimiento (opcional)" maxLength={255} {...register('trackingNumber')} />
-          <InputField label="Política de importación (opcional)" maxLength={255} {...register('importPolicy')} />
+          <InputField label="Póliza de importación (opcional)" maxLength={255} {...register('importPolicy')} />
         </div>
         {currency === 'USD' && (
           <p className="text-xs text-muted-foreground">
-            El tipo de cambio se puede ajustar hasta que se registren costos en inventario. Para calcular el costo final
-            de una orden en USD será necesario indicar este valor.
+            El tipo de cambio es opcional al crear la orden. Se solicitará al calcular los costos en soles.
           </p>
         )}
         <CheckboxField
