@@ -6,14 +6,17 @@ import type {
   CalculateSupplierOrderCostsRequest,
   CloseSupplierOrderReceivingRequest,
   DeleteSupplierOrderExpenseRequest,
+  DeleteSupplierOrderReceiptRequest,
+  DeleteSupplierOrderReceiptResponse,
   GetSupplierOrdersResponse,
   GetSupplierOrderReceiptsRequest,
   GetSupplierOrderReceiptRequest,
   PostSupplierOrderReceiptToInventoryRequest,
   PostSupplierOrderReceiptToInventoryResponse,
-  ReviewSupplierOrderReceiptRequest,
+  CompleteSupplierOrderReceiptReviewRequest,
   SupplierOrderCalculatedCost,
   SupplierOrderExpense,
+  SupplierOrderReceiptDetail,
   SupplierOrderReceipt,
   SupplierOrderReceiptWithItems,
   SupplierOrderReceiptReviewResponse,
@@ -22,7 +25,8 @@ import type {
   SupplierOrderQueryParams,
   UpdateProjectedExchangeRateRequest,
   UpdateSupplierOrderRequest,
-  UpdateSupplierOrderExpenseRequest
+  UpdateSupplierOrderExpenseRequest,
+  UpdateSupplierOrderReceiptRequest
 } from '../interfaces/api';
 
 export const getSupplierOrders = async (params: SupplierOrderQueryParams) => {
@@ -81,21 +85,38 @@ export const getSupplierOrderReceipts = async ({ orderId }: GetSupplierOrderRece
 };
 
 export const getSupplierOrderReceipt = async ({ orderId, receiptId }: GetSupplierOrderReceiptRequest) => {
-  const response = await baseApi.get<SupplierOrderReceiptWithItems>(
-    `/supplier-orders/${orderId}/receipts/${receiptId}`
-  );
+  const response = await baseApi.get<SupplierOrderReceiptDetail>(`/supplier-orders/${orderId}/receipts/${receiptId}`);
   return response.data;
 };
 
 export const createSupplierOrderReceipt = async ({ orderId, body }: CreateSupplierOrderReceiptRequest) => {
-  const response = await baseApi.post<SupplierOrderReceipt>(`/supplier-orders/${orderId}/receipts`, body ?? {});
+  const response = await baseApi.post<SupplierOrderReceiptWithItems>(`/supplier-orders/${orderId}/receipts`, body);
   return response.data;
 };
 
-export const reviewSupplierOrderReceipt = async ({ orderId, receiptId, body }: ReviewSupplierOrderReceiptRequest) => {
-  const response = await baseApi.post<SupplierOrderReceiptReviewResponse>(
-    `/supplier-orders/${orderId}/receipts/${receiptId}/review`,
+export const updateSupplierOrderReceipt = async ({ orderId, receiptId, body }: UpdateSupplierOrderReceiptRequest) => {
+  const response = await baseApi.patch<SupplierOrderReceiptWithItems>(
+    `/supplier-orders/${orderId}/receipts/${receiptId}`,
     body
+  );
+  return response.data;
+};
+
+export const completeSupplierOrderReceiptReview = async ({
+  orderId,
+  receiptId,
+  body
+}: CompleteSupplierOrderReceiptReviewRequest) => {
+  const response = await baseApi.post<SupplierOrderReceiptReviewResponse>(
+    `/supplier-orders/${orderId}/receipts/${receiptId}/complete-review`,
+    body ?? {}
+  );
+  return response.data;
+};
+
+export const deleteSupplierOrderReceipt = async ({ orderId, receiptId }: DeleteSupplierOrderReceiptRequest) => {
+  const response = await baseApi.delete<DeleteSupplierOrderReceiptResponse>(
+    `/supplier-orders/${orderId}/receipts/${receiptId}`
   );
   return response.data;
 };

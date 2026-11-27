@@ -14,10 +14,10 @@ import { useState } from 'react';
 import type { SupplierOrder } from '../interfaces/api';
 import { getSupplierOrderReceiptAction } from '../actions';
 import { supplierOrderKeys } from '@/hooks/query/supplier-order/supplier-orders.keys';
-import { CreateSupplierOrderReceiptDialog } from './create-supplier-order-receipt-dialog';
 import { ProjectedExchangeRateDialog } from './projected-exchange-rate-dialog';
 import { SupplierOrderExpensesSection } from './supplier-order-expenses-section';
 import { SupplierOrderReceiptCard } from './supplier-order-receipt-card';
+import { SupplierOrderReceiptItemsDialog } from './supplier-order-receipt-items-dialog';
 
 interface Props {
   order: SupplierOrder;
@@ -37,6 +37,8 @@ export const SupplierOrderOperations = ({ order }: Props) => {
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false);
   const [isCalculateDialogOpen, setIsCalculateDialogOpen] = useState(false);
   const receiptDetails = receiptDetailsQueries.flatMap((query) => (query.data ? [query.data] : []));
+  const allReceiptDetailsLoaded =
+    !isLoadingReceipts && !receiptsError && receiptDetails.length === (receipts?.length ?? 0);
   const isReceivingStatus = order.status === 'PREPARING' || order.status === 'IN_TRANSIT';
   const canReceivePackages = isReceivingStatus || order.status === 'PARTIALLY_RECEIVED';
   const currentCurrencyExpensesComplete =
@@ -53,6 +55,9 @@ export const SupplierOrderOperations = ({ order }: Props) => {
     (order.status === 'PARTIALLY_RECEIVED' || firstReceiptReady);
   const canCloseReceiving =
     order.recordOrigin === 'SYSTEM' && order.type === 'PURCHASE' && order.status === 'PARTIALLY_RECEIVED';
+  const allReceiptsReviewed = Boolean(
+    receipts?.length && receipts.every((receipt) => receipt.reviewStatus === 'COMPLETED')
+  );
   const anyReceiptPosted = (receipts ?? []).some((receipt) => receipt.inventoryPosted);
   const canUpdateRate =
     order.recordOrigin === 'SYSTEM' &&
@@ -91,12 +96,23 @@ export const SupplierOrderOperations = ({ order }: Props) => {
             </p>
           </div>
           {canCreateReceipt && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setIsCreateReceiptOpen(true)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!allReceiptDetailsLoaded}
+              onClick={() => setIsCreateReceiptOpen(true)}
+            >
               <Plus className="size-4" />
               Registrar paquete
             </Button>
           )}
         </div>
+        {canCreateReceipt && !allReceiptDetailsLoaded && !receiptsError && (
+          <p className="text-xs text-muted-foreground">
+            Cargando las cantidades registradas antes de añadir otro paquete...
+          </p>
+        )}
 
         {!canCreateReceipt &&
           isReceivingStatus &&
@@ -133,15 +149,22 @@ export const SupplierOrderOperations = ({ order }: Props) => {
         )}
 
         {canCloseReceiving && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={closeReceiving.isPending}
-            onClick={() => setIsCloseDialogOpen(true)}
-          >
-            <LockKeyhole className="size-4" />
-            Cerrar recepción
-          </Button>
+          <div className="space-y-2">
+            {!allReceiptsReviewed && !isLoadingReceipts && !receiptsError && (
+              <p className="text-xs text-muted-foreground">
+                Completa la revisión de todos los paquetes antes de cerrar la recepción.
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={closeReceiving.isPending || isLoadingReceipts || receiptsError || !allReceiptsReviewed}
+              onClick={() => setIsCloseDialogOpen(true)}
+            >
+              <LockKeyhole className="size-4" />
+              Cerrar recepción
+            </Button>
+          </div>
         )}
       </section>
 
@@ -199,8 +222,10 @@ export const SupplierOrderOperations = ({ order }: Props) => {
         )}
       </section>
 
-      <CreateSupplierOrderReceiptDialog
+      <SupplierOrderReceiptItemsDialog
         order={order}
+        receipts={receiptDetails}
+        mode="create"
         open={isCreateReceiptOpen}
         onOpenChange={setIsCreateReceiptOpen}
       />
@@ -213,7 +238,7 @@ export const SupplierOrderOperations = ({ order }: Props) => {
           <DialogHeader>
             <DialogTitle>¿Cerrar la recepción de esta orden?</DialogTitle>
             <DialogDescription>
-              No se podrán registrar más paquetes. Las recepciones pendientes todavía se pueden revisar después del
+              No se podrán registrar más paquetes. El backend requiere que todos los paquetes estén revisados antes del
               cierre.
             </DialogDescription>
           </DialogHeader>

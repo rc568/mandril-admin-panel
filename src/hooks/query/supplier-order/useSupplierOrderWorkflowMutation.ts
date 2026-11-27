@@ -2,30 +2,35 @@ import { useApiMutation } from '@/hooks/common/useApiMutation';
 import { queryClient } from '@/lib/tanstack-query/query-client';
 import {
   calculateSupplierOrderCostsAction,
+  completeSupplierOrderReceiptReviewAction,
   closeSupplierOrderReceivingAction,
   createSupplierOrderExpenseAction,
   createSupplierOrderReceiptAction,
   deleteSupplierOrderExpenseAction,
+  deleteSupplierOrderReceiptAction,
   postSupplierOrderReceiptToInventoryAction,
-  reviewSupplierOrderReceiptAction,
+  updateSupplierOrderReceiptAction,
   updateSupplierOrderExpenseAction
 } from '@/modules/supplier-order/actions';
 import { supplierOrderMessages } from '@/modules/supplier-order/constants/supplier-order.messages';
 import type {
   CalculateSupplierOrderCostsRequest,
+  CompleteSupplierOrderReceiptReviewRequest,
   CloseSupplierOrderReceivingRequest,
   CreateSupplierOrderExpenseRequest,
   CreateSupplierOrderReceiptRequest,
   DeleteSupplierOrderExpenseRequest,
+  DeleteSupplierOrderReceiptRequest,
+  DeleteSupplierOrderReceiptResponse,
   PostSupplierOrderReceiptToInventoryRequest,
-  ReviewSupplierOrderReceiptRequest,
   SupplierOrder,
   SupplierOrderCalculatedCost,
   SupplierOrderExpense,
-  SupplierOrderReceipt,
   SupplierOrderReceiptReviewResponse,
   PostSupplierOrderReceiptToInventoryResponse,
-  UpdateSupplierOrderExpenseRequest
+  UpdateSupplierOrderExpenseRequest,
+  UpdateSupplierOrderReceiptRequest,
+  SupplierOrderReceiptWithItems
 } from '@/modules/supplier-order/interfaces/api';
 import { supplierOrderKeys } from './supplier-orders.keys';
 
@@ -47,14 +52,24 @@ export const useSupplierOrderWorkflowMutation = () => {
     successMessage: supplierOrderMessages.EXPENSE_DELETED,
     onSuccess: invalidateSupplierOrders
   });
-  const createReceipt = useApiMutation<SupplierOrderReceipt, CreateSupplierOrderReceiptRequest>({
+  const createReceipt = useApiMutation<SupplierOrderReceiptWithItems, CreateSupplierOrderReceiptRequest>({
     mutationFn: createSupplierOrderReceiptAction,
     successMessage: supplierOrderMessages.RECEIPT_CREATED,
     onSuccess: invalidateSupplierOrders
   });
-  const reviewReceipt = useApiMutation<SupplierOrderReceiptReviewResponse, ReviewSupplierOrderReceiptRequest>({
-    mutationFn: reviewSupplierOrderReceiptAction,
+  const updateReceipt = useApiMutation<SupplierOrderReceiptWithItems, UpdateSupplierOrderReceiptRequest>({
+    mutationFn: updateSupplierOrderReceiptAction,
+    successMessage: supplierOrderMessages.RECEIPT_UPDATED,
+    onSuccess: invalidateSupplierOrders
+  });
+  const completeReview = useApiMutation<SupplierOrderReceiptReviewResponse, CompleteSupplierOrderReceiptReviewRequest>({
+    mutationFn: completeSupplierOrderReceiptReviewAction,
     successMessage: supplierOrderMessages.RECEIPT_REVIEWED,
+    onSuccess: invalidateSupplierOrders
+  });
+  const deleteReceipt = useApiMutation<DeleteSupplierOrderReceiptResponse, DeleteSupplierOrderReceiptRequest>({
+    mutationFn: deleteSupplierOrderReceiptAction,
+    successMessage: supplierOrderMessages.RECEIPT_DELETED,
     onSuccess: invalidateSupplierOrders
   });
   const postReceiptToInventory = useApiMutation<
@@ -81,7 +96,9 @@ export const useSupplierOrderWorkflowMutation = () => {
     updateExpense,
     deleteExpense,
     createReceipt,
-    reviewReceipt,
+    updateReceipt,
+    completeReview,
+    deleteReceipt,
     postReceiptToInventory,
     closeReceiving,
     calculateCosts
