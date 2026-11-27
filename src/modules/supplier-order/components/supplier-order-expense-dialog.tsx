@@ -13,7 +13,7 @@ import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useController, useForm } from 'react-hook-form';
 import type { SupplierOrder, SupplierOrderExpense } from '../interfaces/api';
 import {
-  supplierOrderExpenseFormSchema,
+  getSupplierOrderExpenseFormSchema,
   type SupplierOrderExpenseForm
 } from '../validators/supplier-order-expense.validators';
 
@@ -38,10 +38,9 @@ export const SupplierOrderExpenseDialog = ({ order, expense, open, onOpenChange 
     register,
     control,
     handleSubmit,
-    setError,
     formState: { errors }
   } = useForm<SupplierOrderExpenseForm>({
-    resolver: standardSchemaResolver(supplierOrderExpenseFormSchema),
+    resolver: standardSchemaResolver(getSupplierOrderExpenseFormSchema(order.currency)),
     defaultValues: {
       type: expense?.type ?? 'INTERNATIONAL_SHIPPING',
       description: expense?.description ?? '',
@@ -54,14 +53,6 @@ export const SupplierOrderExpenseDialog = ({ order, expense, open, onOpenChange 
   const { field: includedField } = useController({ control, name: 'includedInSupplierPayment' });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (order.currency === 'PEN' && values.amountPen === null) {
-      setError('amountPen', { type: 'manual', message: 'Ingresa el importe en PEN para esta orden.' });
-      return;
-    }
-    if (order.currency === 'USD' && values.amountUsd === null) {
-      setError('amountUsd', { type: 'manual', message: 'Ingresa el importe en USD para esta orden.' });
-      return;
-    }
     const body = {
       type: values.type,
       description: values.description || null,
@@ -83,8 +74,8 @@ export const SupplierOrderExpenseDialog = ({ order, expense, open, onOpenChange 
         <DialogHeader>
           <DialogTitle>{expense ? 'Editar gasto' : 'Registrar gasto'}</DialogTitle>
           <DialogDescription>
-            Registra el costo adicional en la moneda de la orden ({order.currency}). Antes de recibir el primer paquete,
-            cada gasto debe tener importe en esa moneda.
+            El importe en la moneda de la orden ({order.currency}) es obligatorio. El importe en la otra moneda es
+            opcional.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -100,7 +91,7 @@ export const SupplierOrderExpenseDialog = ({ order, expense, open, onOpenChange 
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <InputField
-              label="Importe (USD)"
+              label={order.currency === 'USD' ? 'Importe USD' : 'Importe USD (opcional)'}
               type="number"
               min="0.000001"
               step="0.000001"
@@ -108,7 +99,7 @@ export const SupplierOrderExpenseDialog = ({ order, expense, open, onOpenChange 
               error={errors.amountUsd?.message}
             />
             <InputField
-              label="Importe (PEN)"
+              label={order.currency === 'PEN' ? 'Importe PEN' : 'Importe PEN (opcional)'}
               type="number"
               min="0.000001"
               step="0.000001"
