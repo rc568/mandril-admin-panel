@@ -31,13 +31,21 @@ export interface SupplierOrderReceipt {
   inventoryPosted: boolean;
 }
 
-export interface SupplierOrderReceiptWithItems extends SupplierOrderReceipt {
+export interface SupplierOrderReceiptWithItems extends Omit<SupplierOrderReceipt, 'inventoryPosted'> {
+  items: SupplierOrderReceiptItem[];
+}
+
+export interface SupplierOrderReceiptDetail extends SupplierOrderReceipt {
   items: SupplierOrderReceiptItem[];
 }
 
 export interface CreateSupplierOrderReceiptRequest {
   orderId: string;
-  body?: { receivedAt?: string; observation?: string | null };
+  body: {
+    receivedAt?: string;
+    observation?: string | null;
+    items: SupplierOrderReceiptItemPayload[];
+  };
 }
 
 export interface GetSupplierOrderReceiptsRequest {
@@ -48,7 +56,7 @@ export interface GetSupplierOrderReceiptRequest extends GetSupplierOrderReceipts
   receiptId: string;
 }
 
-export interface ReviewSupplierOrderReceiptItemPayload {
+export interface SupplierOrderReceiptItemPayload {
   supplierOrderProductId?: string | null;
   productVariantId?: number;
   availableQuantity: number;
@@ -57,8 +65,23 @@ export interface ReviewSupplierOrderReceiptItemPayload {
   observation?: string | null;
 }
 
-export interface ReviewSupplierOrderReceiptRequest extends GetSupplierOrderReceiptRequest {
-  body: { items: ReviewSupplierOrderReceiptItemPayload[]; observation?: string | null };
+export interface UpdateSupplierOrderReceiptRequest extends GetSupplierOrderReceiptRequest {
+  body: {
+    receivedAt?: string;
+    observation?: string | null;
+    items?: SupplierOrderReceiptItemPayload[];
+  };
+}
+
+export interface CompleteSupplierOrderReceiptReviewRequest extends GetSupplierOrderReceiptRequest {
+  body?: { observation?: string };
+}
+
+export type DeleteSupplierOrderReceiptRequest = GetSupplierOrderReceiptRequest;
+
+export interface DeleteSupplierOrderReceiptResponse {
+  receiptId: string;
+  deleted: true;
 }
 
 export type PostSupplierOrderReceiptToInventoryRequest = GetSupplierOrderReceiptRequest;
@@ -83,4 +106,4 @@ export interface PostSupplierOrderReceiptToInventoryResponse {
 }
 
 export type SupplierOrderActionResponse = SupplierOrder;
-export type SupplierOrderReceiptReviewResponse = Omit<SupplierOrderReceiptWithItems, 'inventoryPosted'>;
+export type SupplierOrderReceiptReviewResponse = SupplierOrderReceiptWithItems;

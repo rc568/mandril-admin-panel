@@ -1,16 +1,12 @@
 import { z } from '@/lib/zod';
 
-export const createSupplierOrderReceiptSchema = z.object({
-  receivedAt: z.string(),
-  observation: z.string()
-});
-
-export const getSupplierOrderReceiptReviewSchema = (
+export const getSupplierOrderReceiptItemsSchema = (
   remainingByLine: Record<string, number>,
   hasExistingObservation = false
 ) =>
   z
     .object({
+      receivedAt: z.string(),
       items: z
         .array(
           z.object({
@@ -70,5 +66,4 @@ export const getSupplierOrderReceiptReviewSchema = (
       });
     });
 
-export type CreateSupplierOrderReceiptForm = z.infer<typeof createSupplierOrderReceiptSchema>;
-export type SupplierOrderReceiptReviewForm = z.infer<ReturnType<typeof getSupplierOrderReceiptReviewSchema>>;
+export type SupplierOrderReceiptItemsForm = z.infer<ReturnType<typeof getSupplierOrderReceiptItemsSchema>>;

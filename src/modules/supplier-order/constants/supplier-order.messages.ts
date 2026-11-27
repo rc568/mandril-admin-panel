@@ -13,7 +13,9 @@ export const supplierOrderMessages = {
   EXPENSE_UPDATED: 'Gasto actualizado.',
   EXPENSE_DELETED: 'Gasto eliminado.',
   RECEIPT_CREATED: 'Recepción registrada.',
-  RECEIPT_REVIEWED: 'Recepción revisada.',
+  RECEIPT_UPDATED: 'Contenido de la recepción actualizado.',
+  RECEIPT_REVIEWED: 'Revisión de la recepción completada.',
+  RECEIPT_DELETED: 'Paquete eliminado.',
   RECEIPT_POSTED: 'Productos ingresados al inventario.',
   RECEIVING_CLOSED: 'Recepción de la orden cerrada.',
   COSTS_CALCULATED: 'Costos calculados.'

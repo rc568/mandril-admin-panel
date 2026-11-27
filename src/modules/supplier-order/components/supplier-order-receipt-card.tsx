@@ -9,10 +9,10 @@ import {
 } from '@/components/ui/dialog';
 import { useSupplierOrderWorkflowMutation } from '@/hooks/query/supplier-order';
 import { formatDate } from '@/lib/date-utils';
-import { Check, PackageCheck, Warehouse } from 'lucide-react';
+import { Check, PackageCheck, Trash2, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import type { SupplierOrder, SupplierOrderReceipt, SupplierOrderReceiptWithItems } from '../interfaces/api';
-import { ReviewSupplierOrderReceiptDialog } from './review-supplier-order-receipt-dialog';
+import { SupplierOrderReceiptItemsDialog } from './supplier-order-receipt-items-dialog';
 
 interface Props {
   order: SupplierOrder;
@@ -33,8 +33,10 @@ export const SupplierOrderReceiptCard = ({
   allReceiptDetails,
   receiptCount
 }: Props) => {
-  const { postReceiptToInventory } = useSupplierOrderWorkflowMutation();
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const { postReceiptToInventory, completeReview, deleteReceipt } = useSupplierOrderWorkflowMutation();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isCompleteConfirmationOpen, setIsCompleteConfirmationOpen] = useState(false);
+  const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false);
   const [isPostConfirmationOpen, setIsPostConfirmationOpen] = useState(false);
   const purchaseLines = order.products.filter((line) => line.type === 'PURCHASE');
   const costsReady = purchaseLines.length > 0 && purchaseLines.every((line) => line.calculatedUnitCostPen !== null);
@@ -44,6 +46,11 @@ export const SupplierOrderReceiptCard = ({
     (order.status === 'PARTIALLY_RECEIVED' || order.status === 'RECEIVED') &&
     receipt.reviewStatus === 'PENDING' &&
     purchaseLines.length > 0;
+  const canEditItems =
+    canReview &&
+    !order.products.some((line) => line.type === 'COMPENSATION') &&
+    !details?.items.some((item) => item.sourceIssueId);
+  const canCompleteReview = canReview && Boolean(details?.items.length);
   const canPost =
     order.recordOrigin === 'SYSTEM' &&
     (order.status === 'PARTIALLY_RECEIVED' || order.status === 'RECEIVED') &&
@@ -103,16 +110,38 @@ export const SupplierOrderReceiptCard = ({
       )}
 
       <div className="flex flex-wrap gap-2">
-        {canReview && (
+        {canEditItems && (
           <Button
             type="button"
             size="sm"
             variant="outline"
             disabled={!details || allReceiptDetails.length !== receiptCount}
-            onClick={() => setIsReviewOpen(true)}
+            onClick={() => setIsEditOpen(true)}
+          >
+            Editar contenido
+          </Button>
+        )}
+        {canCompleteReview && (
+          <Button
+            type="button"
+            size="sm"
+            disabled={completeReview.isPending}
+            onClick={() => setIsCompleteConfirmationOpen(true)}
           >
             <Check className="size-4" />
-            Revisar paquete
+            Completar revisión
+          </Button>
+        )}
+        {receipt.reviewStatus === 'PENDING' && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => setIsDeleteConfirmationOpen(true)}
+          >
+            <Trash2 className="size-4" />
+            Eliminar paquete
           </Button>
         )}
         {canPost && (
@@ -139,13 +168,81 @@ export const SupplierOrderReceiptCard = ({
         )}
       </div>
 
-      <ReviewSupplierOrderReceiptDialog
+      <SupplierOrderReceiptItemsDialog
         order={order}
-        receipt={receipt}
         receipts={allReceiptDetails}
-        open={isReviewOpen}
-        onOpenChange={setIsReviewOpen}
+        receipt={details}
+        mode="edit"
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
       />
+      <Dialog open={isCompleteConfirmationOpen} onOpenChange={setIsCompleteConfirmationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Completar la revisión del paquete?</DialogTitle>
+            <DialogDescription>
+              El contenido quedará bloqueado. Después podrás registrar este paquete en inventario cuando los costos
+              estén calculados.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={completeReview.isPending}
+              onClick={() => setIsCompleteConfirmationOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={completeReview.isPending}
+              onClick={() =>
+                completeReview.mutate(
+                  { orderId: order.id, receiptId: receipt.id },
+                  { onSuccess: () => setIsCompleteConfirmationOpen(false) }
+                )
+              }
+            >
+              {completeReview.isPending ? 'Completando...' : 'Confirmar revisión'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isDeleteConfirmationOpen} onOpenChange={setIsDeleteConfirmationOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Eliminar el paquete #{receipt.sequenceNumber}?</DialogTitle>
+            <DialogDescription>
+              Se eliminarán el paquete y sus cantidades registradas. Esta acción solo está disponible antes de completar
+              la revisión.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleteReceipt.isPending}
+              onClick={() => setIsDeleteConfirmationOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleteReceipt.isPending}
+              onClick={() =>
+                deleteReceipt.mutate(
+                  { orderId: order.id, receiptId: receipt.id },
+                  { onSuccess: () => setIsDeleteConfirmationOpen(false) }
+                )
+              }
+            >
+              {deleteReceipt.isPending ? 'Eliminando...' : 'Eliminar paquete'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={isPostConfirmationOpen} onOpenChange={setIsPostConfirmationOpen}>
         <DialogContent>
           <DialogHeader>
