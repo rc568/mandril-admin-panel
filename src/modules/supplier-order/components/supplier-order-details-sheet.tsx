@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { SupplierOrder, SupplierOrderStatus } from '../interfaces/api';
 import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
+import { SupplierOrderOperations } from './supplier-order-operations';
 
 interface Props {
   order: SupplierOrder | null;
@@ -72,10 +73,12 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                     : formatSupplierOrderCurrency(current.supplierPaymentAmount, current.currency ?? 'PEN')}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Tipo de cambio proyectado</p>
-                <p>{current.projectedExchangeRate ?? 'Sin definir'}</p>
-              </div>
+              {current.currency === 'USD' && (
+                <div>
+                  <p className="text-xs text-muted-foreground">Tipo de cambio proyectado</p>
+                  <p>{current.projectedExchangeRate ?? 'Sin definir'}</p>
+                </div>
+              )}
               <div>
                 <p className="text-xs text-muted-foreground">Revisión de recepciones</p>
                 <p>{current.reviewStatus ?? 'Sin dato'}</p>
@@ -88,7 +91,7 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
               )}
               {current.importPolicy && (
                 <div>
-                  <p className="text-xs text-muted-foreground">Política de importación</p>
+                  <p className="text-xs text-muted-foreground">Póliza de importación</p>
                   <p>{current.importPolicy}</p>
                 </div>
               )}
@@ -118,11 +121,40 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                           ? formatSupplierOrderCurrency(product.subtotalPrice, current.currency ?? 'PEN')
                           : '—'}
                       </p>
+                      {current.recordOrigin === 'SYSTEM' && product.type === 'PURCHASE' && (
+                        <div className="mt-2 space-y-1 rounded-md bg-muted/40 p-2 text-xs">
+                          <p>
+                            Costo unitario calculado ({current.currency ?? 'moneda de la orden'}):{' '}
+                            {product.calculatedUnitCost === null
+                              ? 'Pendiente de cálculo'
+                              : formatSupplierOrderCurrency(product.calculatedUnitCost, current.currency ?? 'PEN')}
+                          </p>
+                          <p>
+                            Costo unitario en PEN:{' '}
+                            {product.calculatedUnitCostPen === null
+                              ? 'Pendiente de cálculo'
+                              : formatSupplierOrderCurrency(product.calculatedUnitCostPen, 'PEN')}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
             </section>
+            {open &&
+              current.recordOrigin === 'SYSTEM' &&
+              (current.type === 'PURCHASE' ? (
+                <SupplierOrderOperations order={current} />
+              ) : (
+                <section className="space-y-2 rounded-lg border p-4">
+                  <h2 className="font-semibold">Recepción de compensaciones</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Este flujo requiere vincular cada paquete con una incidencia abierta. Se habilitará cuando el
+                    backend publique las rutas de incidencias.
+                  </p>
+                </section>
+              ))}
             {current.observation && (
               <section className="space-y-2">
                 <h2 className="font-semibold">Observaciones</h2>
