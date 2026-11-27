@@ -13,5 +13,7 @@ export const supplierOrderKeys = {
   lists: () => [...supplierOrderKeys.all, 'list'] as const,
   list: (params: SupplierOrderQueryParams) => [...supplierOrderKeys.lists(), params] as const,
   details: () => [...supplierOrderKeys.all, 'detail'] as const,
-  detail: (id?: string) => [...supplierOrderKeys.details(), id] as const
+  detail: (id?: string) => [...supplierOrderKeys.details(), id] as const,
+  receipts: (orderId?: string) => [...supplierOrderKeys.all, 'receipts', orderId] as const,
+  receipt: (orderId?: string, receiptId?: string) => [...supplierOrderKeys.all, 'receipt', orderId, receiptId] as const
 };

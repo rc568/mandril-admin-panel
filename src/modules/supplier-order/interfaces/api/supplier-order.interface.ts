@@ -1,4 +1,5 @@
 import type { Pagination, Supplier } from './supplier.interface';
+import type { SupplierOrderExpense } from './supplier-order-expense.interface';
 
 export type SupplierOrderType = 'PURCHASE' | 'COMPENSATION';
 export type SupplierOrderStatus = 'PREPARING' | 'IN_TRANSIT' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED';
@@ -48,20 +49,6 @@ export interface SupplierOrderProduct {
     deletedAt: string | null;
     productParent: { id: number; name: string };
   };
-}
-
-export interface SupplierOrderExpense {
-  id: string;
-  supplierOrderId: string;
-  type: 'INTERNATIONAL_SHIPPING' | 'CUSTOMS_TAXES' | 'LOCAL_FREIGHT' | 'OTHER';
-  description: string | null;
-  amountUsd: string | null;
-  amountPen: string | null;
-  includedInSupplierPayment: boolean;
-  createdAt: string;
-  createdBy: string;
-  updatedAt: string | null;
-  updatedBy: string | null;
 }
 
 export interface SupplierOrder {
