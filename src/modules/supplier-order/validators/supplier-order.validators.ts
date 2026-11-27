@@ -24,7 +24,6 @@ export const supplierOrderFormSchema = z.object({
   currency: z.enum(['PEN', 'USD']),
   includesIgv: z.boolean(),
   supplierPaymentAmount: amount,
-  projectedExchangeRate: z.union([z.null(), z.number().positive().max(999999.999999)]),
   trackingNumber: z.string().max(255),
   importPolicy: z.string().max(255),
   observation: z.string(),
