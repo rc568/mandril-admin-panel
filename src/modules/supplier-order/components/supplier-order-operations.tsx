@@ -1,0 +1,268 @@
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import { useSupplierOrderWorkflowMutation, useSupplierReceipts } from '@/hooks/query/supplier-order';
+import { useQueries } from '@tanstack/react-query';
+import { Calculator, LockKeyhole, Plus, Settings2 } from 'lucide-react';
+import { useState } from 'react';
+import type { SupplierOrder } from '../interfaces/api';
+import { getSupplierOrderReceiptAction } from '../actions';
+import { supplierOrderKeys } from '@/hooks/query/supplier-order/supplier-orders.keys';
+import { CreateSupplierOrderReceiptDialog } from './create-supplier-order-receipt-dialog';
+import { ProjectedExchangeRateDialog } from './projected-exchange-rate-dialog';
+import { SupplierOrderExpensesSection } from './supplier-order-expenses-section';
+import { SupplierOrderReceiptCard } from './supplier-order-receipt-card';
+
+interface Props {
+  order: SupplierOrder;
+}
+
+export const SupplierOrderOperations = ({ order }: Props) => {
+  const { data: receipts, isLoading: isLoadingReceipts, isError: receiptsError } = useSupplierReceipts(order.id);
+  const receiptDetailsQueries = useQueries({
+    queries: (receipts ?? []).map((receipt) => ({
+      queryKey: supplierOrderKeys.receipt(order.id, receipt.id),
+      queryFn: () => getSupplierOrderReceiptAction({ orderId: order.id, receiptId: receipt.id })
+    }))
+  });
+  const { closeReceiving, calculateCosts } = useSupplierOrderWorkflowMutation();
+  const [isCreateReceiptOpen, setIsCreateReceiptOpen] = useState(false);
+  const [isRateDialogOpen, setIsRateDialogOpen] = useState(false);
+  const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false);
+  const [isCalculateDialogOpen, setIsCalculateDialogOpen] = useState(false);
+  const receiptDetails = receiptDetailsQueries.flatMap((query) => (query.data ? [query.data] : []));
+  const isReceivingStatus = order.status === 'PREPARING' || order.status === 'IN_TRANSIT';
+  const canReceivePackages = isReceivingStatus || order.status === 'PARTIALLY_RECEIVED';
+  const currentCurrencyExpensesComplete =
+    order.currency !== null &&
+    order.expenses.every((expense) =>
+      order.currency === 'USD' ? expense.amountUsd !== null : expense.amountPen !== null
+    );
+  const firstReceiptReady =
+    order.currency !== null && order.supplierPaymentAmount !== null && currentCurrencyExpensesComplete;
+  const canCreateReceipt =
+    order.recordOrigin === 'SYSTEM' &&
+    order.type === 'PURCHASE' &&
+    canReceivePackages &&
+    (order.status === 'PARTIALLY_RECEIVED' || firstReceiptReady);
+  const canCloseReceiving =
+    order.recordOrigin === 'SYSTEM' && order.type === 'PURCHASE' && order.status === 'PARTIALLY_RECEIVED';
+  const anyReceiptPosted = (receipts ?? []).some((receipt) => receipt.inventoryPosted);
+  const canUpdateRate =
+    order.recordOrigin === 'SYSTEM' &&
+    order.currency === 'USD' &&
+    order.status !== 'CANCELLED' &&
+    !isLoadingReceipts &&
+    !receiptsError &&
+    !anyReceiptPosted;
+  const purchaseLines = order.products.filter((line) => line.type === 'PURCHASE');
+  const costsReadyToCalculate =
+    order.recordOrigin === 'SYSTEM' &&
+    (order.status === 'PARTIALLY_RECEIVED' || order.status === 'RECEIVED') &&
+    order.costCalculationVersion === 'LEGACY_V1' &&
+    order.currency !== null &&
+    purchaseLines.length > 0 &&
+    currentCurrencyExpensesComplete &&
+    !anyReceiptPosted &&
+    (order.currency !== 'USD' || order.projectedExchangeRate !== null);
+  const calculatedCostsExist =
+    purchaseLines.length > 0 && purchaseLines.every((line) => line.calculatedUnitCostPen !== null);
+
+  const handleCloseReceiving = () => {
+    closeReceiving.mutate({ orderId: order.id }, { onSuccess: () => setIsCloseDialogOpen(false) });
+  };
+
+  return (
+    <div className="space-y-4">
+      <SupplierOrderExpensesSection order={order} editable={isReceivingStatus && order.recordOrigin === 'SYSTEM'} />
+
+      <section className="space-y-3 rounded-lg border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-semibold">Recepciones ({receipts?.length ?? 0})</h2>
+            <p className="text-xs text-muted-foreground">
+              Cada recepción representa un paquete que llegó del proveedor.
+            </p>
+          </div>
+          {canCreateReceipt && (
+            <Button type="button" size="sm" variant="outline" onClick={() => setIsCreateReceiptOpen(true)}>
+              <Plus className="size-4" />
+              Registrar paquete
+            </Button>
+          )}
+        </div>
+
+        {!canCreateReceipt &&
+          isReceivingStatus &&
+          order.recordOrigin === 'SYSTEM' &&
+          order.status !== 'PARTIALLY_RECEIVED' && (
+            <p className="text-xs text-muted-foreground">
+              Para registrar la primera recepción, define moneda y pago al proveedor, y completa el importe en la moneda
+              de la orden para cada gasto.
+            </p>
+          )}
+        {isLoadingReceipts ? (
+          <p className="text-sm text-muted-foreground">Cargando recepciones...</p>
+        ) : receiptsError ? (
+          <p className="text-sm text-destructive">No se pudieron cargar las recepciones.</p>
+        ) : receipts?.length ? (
+          <div className="space-y-3">
+            {receipts.map((receipt, index) => (
+              <SupplierOrderReceiptCard
+                key={receipt.id}
+                order={order}
+                receipt={receipt}
+                details={receiptDetailsQueries[index]?.data}
+                detailsError={receiptDetailsQueries[index]?.isError ?? false}
+                onRetryDetails={() => void receiptDetailsQueries[index]?.refetch()}
+                allReceiptDetails={receiptDetails}
+                receiptCount={receipts.length}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+            Todavía no hay paquetes recibidos.
+          </p>
+        )}
+
+        {canCloseReceiving && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={closeReceiving.isPending}
+            onClick={() => setIsCloseDialogOpen(true)}
+          >
+            <LockKeyhole className="size-4" />
+            Cerrar recepción
+          </Button>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-lg border p-4">
+        <div>
+          <h2 className="font-semibold">Costos de compra</h2>
+          <p className="text-sm text-muted-foreground">
+            Distribuye los gastos entre productos según el valor de sus líneas. El pago al proveedor es informativo y no
+            se suma como gasto adicional.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            El algoritmo no registra un IGV por gasto; usa solo <code>includesIgv</code> de la orden. Agrega el 18 % al
+            costo en soles si esa opción está desactivada.
+          </p>
+        </div>
+        {order.currency === 'USD' && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span>Tipo de cambio: {order.projectedExchangeRate ?? 'No definido'}</span>
+            {canUpdateRate && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setIsRateDialogOpen(true)}>
+                <Settings2 className="size-4" />
+                {order.projectedExchangeRate ? 'Editar tipo de cambio' : 'Definir tipo de cambio'}
+              </Button>
+            )}
+          </div>
+        )}
+        {costsReadyToCalculate ? (
+          <Button type="button" disabled={calculateCosts.isPending} onClick={() => setIsCalculateDialogOpen(true)}>
+            <Calculator className="size-4" />
+            {calculateCosts.isPending
+              ? 'Calculando...'
+              : calculatedCostsExist
+                ? 'Recalcular costos'
+                : 'Calcular costos'}
+          </Button>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {anyReceiptPosted
+              ? 'Los costos ya se registraron en inventario y no se pueden volver a calcular.'
+              : order.status !== 'PARTIALLY_RECEIVED' && order.status !== 'RECEIVED'
+                ? 'El cálculo estará disponible después de registrar una recepción.'
+                : purchaseLines.length === 0
+                  ? 'La orden no tiene líneas de compra para calcular.'
+                  : order.costCalculationVersion !== 'LEGACY_V1'
+                    ? 'Esta versión del cálculo todavía no está disponible en el frontend.'
+                    : order.currency === 'USD' && !order.projectedExchangeRate
+                      ? 'Define el tipo de cambio antes de calcular el costo en soles.'
+                      : 'Completa la moneda y los importes de los gastos en la moneda de la orden.'}
+          </p>
+        )}
+        {calculatedCostsExist && (
+          <p className="text-xs text-muted-foreground">
+            Los costos están calculados. Revisa los importes por producto antes de registrar paquetes en inventario.
+          </p>
+        )}
+      </section>
+
+      <CreateSupplierOrderReceiptDialog
+        order={order}
+        open={isCreateReceiptOpen}
+        onOpenChange={setIsCreateReceiptOpen}
+      />
+      {canUpdateRate && (
+        <ProjectedExchangeRateDialog order={order} open={isRateDialogOpen} onOpenChange={setIsRateDialogOpen} />
+      )}
+
+      <Dialog open={isCloseDialogOpen} onOpenChange={setIsCloseDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Cerrar la recepción de esta orden?</DialogTitle>
+            <DialogDescription>
+              No se podrán registrar más paquetes. Las recepciones pendientes todavía se pueden revisar después del
+              cierre.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={closeReceiving.isPending}
+              onClick={() => setIsCloseDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button type="button" disabled={closeReceiving.isPending} onClick={handleCloseReceiving}>
+              {closeReceiving.isPending ? 'Cerrando...' : 'Cerrar recepción'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isCalculateDialogOpen} onOpenChange={setIsCalculateDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Calcular los costos de la orden?</DialogTitle>
+            <DialogDescription>
+              Se distribuirán los gastos entre las líneas de compra y se guardará el costo unitario por producto. No
+              cambia el inventario; el ingreso se confirma por cada paquete.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={calculateCosts.isPending}
+              onClick={() => setIsCalculateDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              disabled={calculateCosts.isPending}
+              onClick={() =>
+                calculateCosts.mutate({ orderId: order.id }, { onSuccess: () => setIsCalculateDialogOpen(false) })
+              }
+            >
+              {calculateCosts.isPending ? 'Calculando...' : 'Calcular costos'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
