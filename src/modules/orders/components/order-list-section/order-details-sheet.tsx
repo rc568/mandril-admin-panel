@@ -1,3 +1,4 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,13 +17,12 @@ import { notifyToast } from '@/lib/toast/toast-adapter';
 import { ArrowLeftRight, Edit, MoreHorizontal, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { CreateBillingDialog } from '../../billing/components/create-billing-dialog';
 import { BillingCard } from '../../billing/components/billing-card';
+import { CreateBillingDialog } from '../../billing/components/create-billing-dialog';
 import { NO_INFO, ORDER_PRODUCT_TYPE_CONFIG, ORDER_STATUS_CONFIG } from '../../constants/order.constants';
 import { messages } from '../../constants/order.messages';
 import type { OrderType } from '../../interfaces/api';
 import type { OrderMapped } from '../../interfaces/ui';
-import { BaseBadge } from '../base-badge';
 import { OrderRelatedCreateDialog } from '../order-related-create-dialog';
 import { OrderReturnCompletionDialog } from './order-return-completion-dialog';
 
