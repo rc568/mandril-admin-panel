@@ -3,7 +3,6 @@ import type { OrderProductType, OrderStatus, OrderType, ReturnCondition } from '
 
 export const NO_INFO = 'Sin información';
 export const ALL_ORDER_STATUS = 'ALL';
-export const DEFAULT_BADGE_CLASSNAME = 'bg-gray-100 text-gray-800';
 
 export const ORDER_STATUS_CONFIG = {
   PENDING: { label: 'Pendiente', className: 'bg-gray-100 text-gray-800' },

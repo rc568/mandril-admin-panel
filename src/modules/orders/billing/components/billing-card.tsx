@@ -1,3 +1,4 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -11,7 +12,6 @@ import { formatDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
 import { Check, MoreHorizontal, SquarePen, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { BaseBadge } from '../../components/base-badge';
 import { CLIENT_DOCUMENT_TYPE_CONFIG, NO_INFO } from '../../constants/order.constants';
 import type { OrderMapped } from '../../interfaces/ui';
 import { BILLING_STATUS_CONFIG, INVOICE_TYPE_CONFIG } from '../constants/billing.constants';
