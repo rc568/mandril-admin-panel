@@ -8,10 +8,10 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import { useSupplierOrderWorkflowMutation } from '@/hooks/query/supplier-order';
-import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { SupplierOrder, SupplierOrderExpense, SupplierOrderExpenseType } from '../interfaces/api';
+import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
 import { SupplierOrderExpenseDialog } from './supplier-order-expense-dialog';
 
 interface Props {
@@ -42,12 +42,12 @@ export const SupplierOrderExpensesSection = ({ order, editable }: Props) => {
   };
 
   return (
-    <section className="space-y-3 rounded-lg border p-4">
+    <section className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-semibold">Gastos de la orden ({order.expenses.length})</h2>
           <p className="text-xs text-muted-foreground">
-            Se reparten entre las líneas de compra al calcular los costos.
+            Gastos adicionales de la orden, se suman para calcular el costo de cada producto.
           </p>
         </div>
         {editable && (
@@ -108,7 +108,9 @@ export const SupplierOrderExpensesSection = ({ order, editable }: Props) => {
         </div>
       )}
       {!editable && (
-        <p className="text-xs text-muted-foreground">Los gastos quedan bloqueados al comenzar la recepción.</p>
+        <p className="text-xs text-muted-foreground">
+          Los gastos se bloquean cuando la orden se cancela o sus productos ya se ingresaron al inventario.
+        </p>
       )}
 
       <SupplierOrderExpenseDialog

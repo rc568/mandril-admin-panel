@@ -1,4 +1,3 @@
-import { formatDate } from '@/lib/date-utils';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -8,13 +7,18 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useSupplierMutation, useSupplierOrder } from '@/hooks/query/supplier-order';
+import { formatDate } from '@/lib/date-utils';
 import { ArrowRight, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { SupplierOrder, SupplierOrderStatus } from '../interfaces/api';
+import {
+  SUPPLIER_ORDER_REVIEW_STATUS_CONFIG,
+  SUPPLIER_ORDER_STATUS_CONFIG
+} from '../constants/supplier-order.constants';
+import type { SupplierOrder } from '../interfaces/api';
 import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
 import { SupplierOrderOperations } from './supplier-order-operations';
 
@@ -23,14 +27,6 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const STATUS_LABEL: Record<SupplierOrderStatus, string> = {
-  PREPARING: 'En preparación',
-  IN_TRANSIT: 'En camino',
-  PARTIALLY_RECEIVED: 'Recepción parcial',
-  RECEIVED: 'Recibida',
-  CANCELLED: 'Cancelada'
-};
 
 export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) => {
   const navigate = useNavigate();
@@ -54,11 +50,11 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                 {current.supplier.name} · {current.id.slice(0, 8)}
               </span>
               <span className="block">
-                {formatDate(current.createdAt)} · {STATUS_LABEL[current.status]}
+                {formatDate(current.createdAt)} · {SUPPLIER_ORDER_STATUS_CONFIG[current.status].label}
               </span>
             </SheetDescription>
           </SheetHeader>
-          <div className="space-y-5 px-6 pb-8">
+          <div className="space-y-4 px-6 pb-8">
             {isLoading && <p className="text-xs text-muted-foreground">Actualizando información...</p>}
             <section className="grid gap-3 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
               <div>
@@ -81,11 +77,15 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
               )}
               <div>
                 <p className="text-xs text-muted-foreground">Revisión de recepciones</p>
-                <p>{current.reviewStatus ?? 'Sin dato'}</p>
+                <p>
+                  {current.reviewStatus
+                    ? SUPPLIER_ORDER_REVIEW_STATUS_CONFIG[current.reviewStatus].label
+                    : 'No recibido'}
+                </p>
               </div>
               {current.trackingNumber && (
                 <div>
-                  <p className="text-xs text-muted-foreground">Seguimiento</p>
+                  <p className="text-xs text-muted-foreground">Número de seguimiento (tracking)</p>
                   <p>{current.trackingNumber}</p>
                 </div>
               )}
@@ -97,11 +97,11 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
               )}
             </section>
 
-            <section className="space-y-3">
-              <h2 className="font-semibold">Productos ({current.products.length})</h2>
+            <section className="space-y-2">
+              <h2 className="font-semibold">Productos de la orden ({current.products.length})</h2>
               <div className="divide-y rounded-lg border px-4">
                 {current.products.map((product) => (
-                  <div key={product.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                  <div key={product.id} className="flex flex-wrap items-stretch justify-between gap-3 py-3 text-sm">
                     <div>
                       <p className="font-medium">{product.productVariant.productParent.name}</p>
                       <p className="text-xs text-muted-foreground">
@@ -121,23 +121,23 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                           ? formatSupplierOrderCurrency(product.subtotalPrice, current.currency ?? 'PEN')
                           : '—'}
                       </p>
-                      {current.recordOrigin === 'SYSTEM' && product.type === 'PURCHASE' && (
-                        <div className="mt-2 space-y-1 rounded-md bg-muted/40 p-2 text-xs">
-                          <p>
-                            Costo unitario calculado ({current.currency ?? 'moneda de la orden'}):{' '}
-                            {product.calculatedUnitCost === null
-                              ? 'Pendiente de cálculo'
-                              : formatSupplierOrderCurrency(product.calculatedUnitCost, current.currency ?? 'PEN')}
-                          </p>
-                          <p>
-                            Costo unitario en PEN:{' '}
-                            {product.calculatedUnitCostPen === null
-                              ? 'Pendiente de cálculo'
-                              : formatSupplierOrderCurrency(product.calculatedUnitCostPen, 'PEN')}
-                          </p>
-                        </div>
-                      )}
                     </div>
+                    {current.recordOrigin === 'SYSTEM' && product.type === 'PURCHASE' && (
+                      <div className="space-y-1 text-xs font-medium w-full text-right">
+                        <p>
+                          Costo unitario final calculado ({current.currency ?? 'moneda de la orden'}):{' '}
+                          {product.calculatedUnitCost === null
+                            ? 'Pendiente de cálculo'
+                            : formatSupplierOrderCurrency(product.calculatedUnitCost, current.currency ?? 'PEN')}
+                        </p>
+                        <p>
+                          Costo unitario final en PEN:{' '}
+                          {product.calculatedUnitCostPen === null
+                            ? 'Pendiente de cálculo'
+                            : formatSupplierOrderCurrency(product.calculatedUnitCostPen, 'PEN')}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -150,8 +150,7 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                 <section className="space-y-2 rounded-lg border p-4">
                   <h2 className="font-semibold">Recepción de compensaciones</h2>
                   <p className="text-sm text-muted-foreground">
-                    Este flujo requiere vincular cada paquete con una incidencia abierta. Se habilitará cuando el
-                    backend publique las rutas de incidencias.
+                    Este flujo requiere vincular cada paquete con una incidencia abierta. No se encuentra habilitado
                   </p>
                 </section>
               ))}

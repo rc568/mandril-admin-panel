@@ -1,23 +1,24 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { CustomPagination } from '@/components/common/custom-pagination';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/common/form';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSupplierOrders, useSuppliers } from '@/hooks/query/supplier-order';
+import { formatDate } from '@/lib/date-utils';
+import { cn } from '@/lib/utils';
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { SupplierOrderDetailsSheet } from '../components/supplier-order-details-sheet';
+import {
+  SUPPLIER_ORDER_REVIEW_STATUS_CONFIG,
+  SUPPLIER_ORDER_STATUS_CONFIG,
+  SUPPLIER_ORDER_STATUS_ENTRIES,
+  SUPPLIER_ORDER_TYPE_CONFIG
+} from '../constants/supplier-order.constants';
 import type { SupplierOrder, SupplierOrderStatus } from '../interfaces/api';
 import { formatSupplierOrderCurrency } from '../utils/format-supplier-order-currency';
-
-const STATUS_LABEL: Record<SupplierOrderStatus, string> = {
-  PREPARING: 'En preparación',
-  IN_TRANSIT: 'En camino',
-  PARTIALLY_RECEIVED: 'Recepción parcial',
-  RECEIVED: 'Recibida',
-  CANCELLED: 'Cancelada'
-};
 
 export const SupplierOrdersPage = () => {
   const navigate = useNavigate();
@@ -82,7 +83,7 @@ export const SupplierOrdersPage = () => {
           onChange={(value) => setFilter('status', value)}
           options={[
             { id: 'all', label: 'Todos' },
-            ...Object.entries(STATUS_LABEL).map(([id, label]) => ({ id, label }))
+            ...SUPPLIER_ORDER_STATUS_ENTRIES.map((e) => ({ id: e.key, label: e.label }))
           ]}
         />
         <SelectField
@@ -138,23 +139,44 @@ export const SupplierOrdersPage = () => {
                   <TableHead>Proveedor</TableHead>
                   <TableHead>Fecha</TableHead>
                   <TableHead>Tipo</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead>Estado del envío</TableHead>
+                  <TableHead>Estado de revisión</TableHead>
                   <TableHead>Productos</TableHead>
-                  <TableHead>Pago proveedor</TableHead>
+                  <TableHead className="text-right">Pago proveedor</TableHead>
                   <TableHead className="text-right">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.orders.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="font-medium">{order.supplier.name}</TableCell>
-                    <TableCell>{new Date(order.createdAt).toLocaleDateString('es-PE')}</TableCell>
-                    <TableCell>{order.type === 'PURCHASE' ? 'Compra' : 'Compensación'}</TableCell>
-                    <TableCell>{STATUS_LABEL[order.status]}</TableCell>
-                    <TableCell>
-                      {order.products.reduce((total, product) => total + product.quantityOrdered, 0)}
+                    <TableCell className="font-medium text-xs">{order.supplier.name}</TableCell>
+                    <TableCell className="text-xs">{formatDate(order.createdAt)}</TableCell>
+                    <TableCell className="text-xs">
+                      <BaseBadge
+                        label={SUPPLIER_ORDER_TYPE_CONFIG[order.type].label}
+                        className={cn('bg-transparent', SUPPLIER_ORDER_TYPE_CONFIG[order.type].className)}
+                      />
                     </TableCell>
                     <TableCell>
+                      <BaseBadge
+                        label={SUPPLIER_ORDER_STATUS_CONFIG[order.status].label}
+                        className={SUPPLIER_ORDER_STATUS_CONFIG[order.status].className}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      {order.reviewStatus ? (
+                        <BaseBadge
+                          label={SUPPLIER_ORDER_REVIEW_STATUS_CONFIG[order.reviewStatus].label}
+                          className={SUPPLIER_ORDER_REVIEW_STATUS_CONFIG[order.reviewStatus].className}
+                        />
+                      ) : (
+                        'No recibido'
+                      )}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {order.products.reduce((total, product) => total + product.quantityOrdered, 0)}
+                    </TableCell>
+                    <TableCell className="font-medium text-right">
                       {order.supplierPaymentAmount === null
                         ? '—'
                         : formatSupplierOrderCurrency(order.supplierPaymentAmount, order.currency ?? 'PEN')}
