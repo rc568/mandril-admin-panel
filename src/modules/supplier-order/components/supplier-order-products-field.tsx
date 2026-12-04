@@ -1,5 +1,5 @@
 import { FormErrorMessage } from '@/components/common/form-error-message';
-import { Badge } from '@/components/ui/badge';
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
@@ -69,9 +69,11 @@ export const SupplierOrderProductsField = ({ control, register, errors, fields, 
                       <p className="truncate text-sm font-medium">{variant.name}</p>
                       <div className="flex flex-wrap gap-1 py-1">
                         {variant.variantAttributes.map((item) => (
-                          <Badge key={`${item.attributeId}-${item.valueId}`} className="bg-amber-200 text-primary">
-                            {item.attribute}: {item.value}
-                          </Badge>
+                          <BaseBadge
+                            key={`${item.attributeId}-${item.valueId}`}
+                            label={`${item.attribute}: ${item.value}`}
+                            variant="variantAttribute"
+                          />
                         ))}
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -129,9 +131,11 @@ export const SupplierOrderProductsField = ({ control, register, errors, fields, 
                   <p className="text-xs text-muted-foreground">{line.code}</p>
                   <div className="flex flex-wrap gap-1 pt-1">
                     {line.variantAttributes.map((item) => (
-                      <Badge key={`${item.attributeId}-${item.valueId}`} className="bg-amber-200 text-primary">
-                        {item.attribute}: {item.value}
-                      </Badge>
+                      <BaseBadge
+                        key={`${item.attributeId}-${item.valueId}`}
+                        label={`${item.attribute}: ${item.value}`}
+                        variant="variantAttribute"
+                      />
                     ))}
                   </div>
                   {line.unitPrice >= 0 && line.quantityOrdered > 0 && (

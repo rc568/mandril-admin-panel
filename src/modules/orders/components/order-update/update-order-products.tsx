@@ -1,6 +1,6 @@
 import { FormErrorMessage } from '@/components/common/form-error-message';
 import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
-import { Badge } from '@/components/ui/badge';
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -109,12 +109,11 @@ export const UpdateOrderProducts = ({ products, addProduct, deleteProduct, contr
                             <div className="flex flex-wrap items-center gap-2">
                               <span>{variant.name}</span>
                               {variant.variantAttributes.map((attribute) => (
-                                <Badge
+                                <BaseBadge
                                   key={`${attribute.attributeId}-${attribute.valueId}`}
-                                  className="bg-amber-200 text-primary"
-                                >
-                                  {attribute.attribute}: {attribute.value}
-                                </Badge>
+                                  label={`${attribute.attribute}: ${attribute.value}`}
+                                  variant="variantAttribute"
+                                />
                               ))}
                             </div>
                             <span className="text-muted-foreground">
@@ -170,12 +169,11 @@ export const UpdateOrderProducts = ({ products, addProduct, deleteProduct, contr
                         {product.variantAttributes.length > 0 && (
                           <div className="flex flex-wrap gap-1">
                             {product.variantAttributes.map((attribute) => (
-                              <Badge
+                              <BaseBadge
                                 key={`${attribute.attributeId}-${attribute.valueId}`}
-                                className="bg-amber-200 text-primary"
-                              >
-                                {attribute.attribute}: {attribute.value}
-                              </Badge>
+                                label={`${attribute.attribute}: ${attribute.value}`}
+                                variant="variantAttribute"
+                              />
                             ))}
                           </div>
                         )}
