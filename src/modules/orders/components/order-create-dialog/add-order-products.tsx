@@ -1,5 +1,5 @@
 import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
-import { Badge } from '@/components/ui/badge';
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -114,9 +114,11 @@ export const AddOrderProducts = ({ products, control, addProduct, deleteProduct,
                               <span>{pv.name}</span>
                               {pv.variantAttributes?.length > 0 &&
                                 pv.variantAttributes.map((va) => (
-                                  <Badge key={`${va.attributeId}-${va.valueId}`} className="bg-amber-200 text-primary">
-                                    {va.attribute}: {va.value}
-                                  </Badge>
+                                  <BaseBadge
+                                    key={`${va.attributeId}-${va.valueId}`}
+                                    label={`${va.attribute}: ${va.value}`}
+                                    variant="variantAttribute"
+                                  />
                                 ))}
                             </div>
 
@@ -166,9 +168,11 @@ export const AddOrderProducts = ({ products, control, addProduct, deleteProduct,
                         {product.variantAttributes?.length > 0 && (
                           <div className="flex flex-wrap gap-2">
                             {product.variantAttributes.map((va) => (
-                              <Badge className="bg-amber-200 text-primary" key={va.valueId}>
-                                {va.attribute}: {va.value}
-                              </Badge>
+                              <BaseBadge
+                                key={va.valueId}
+                                label={`${va.attribute}: ${va.value}`}
+                                variant="variantAttribute"
+                              />
                             ))}
                           </div>
                         )}

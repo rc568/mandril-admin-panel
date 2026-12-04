@@ -1,5 +1,4 @@
 import { BaseBadge } from '@/components/common/base-badge';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -252,12 +251,11 @@ export const OrderDetailsSheet = ({ order, open, onOpenChange }: Props) => {
                       <div className="font-medium flex flex-wrap gap-1">
                         {orderProduct.variantAttributes?.length > 0 &&
                           orderProduct.variantAttributes.map((va) => (
-                            <Badge
+                            <BaseBadge
                               key={`${orderProduct.id}-${va.attributeId}-${va.valueId}`}
-                              className="bg-amber-200 text-primary"
-                            >
-                              {va.attribute}: {va.value}
-                            </Badge>
+                              label={`${va.attribute}: ${va.value}`}
+                              variant="variantAttribute"
+                            />
                           ))}
                       </div>
                       <span className="text-muted-foreground block">

@@ -1,5 +1,5 @@
 import { InputField } from '@/components/common/form';
-import { Badge } from '@/components/ui/badge';
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -103,12 +103,11 @@ export const OrderReturnCompletionDialog = ({ order, open, onOpenChange }: Props
                   <div className="font-medium flex flex-wrap gap-1">
                     {product.variantAttributes?.length > 0 &&
                       product.variantAttributes.map((va) => (
-                        <Badge
+                        <BaseBadge
                           key={`${product.id}-${va.attributeId}-${va.valueId}`}
-                          className="bg-amber-200 text-primary"
-                        >
-                          {va.attribute}: {va.value}
-                        </Badge>
+                          label={`${va.attribute}: ${va.value}`}
+                          variant="variantAttribute"
+                        />
                       ))}
                   </div>
                   <p className="text-xs text-muted-foreground">Cantidad devuelta: {product.quantity}</p>

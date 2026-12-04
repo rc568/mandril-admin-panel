@@ -1,3 +1,4 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableCell, TableRow } from '@/components/ui/table';
@@ -80,7 +81,7 @@ export const ProductListItem = ({ product }: Props) => {
             <div className="flex flex-col gap-2">
               {variant.variantAttributes.map((attr) => (
                 <div key={attr.attribute}>
-                  <Badge className="bg-amber-200 text-primary">{attr.attribute}</Badge>
+                  <BaseBadge label={attr.attribute} variant="variantAttribute" />
                   <span> : {attr.value}</span>
                 </div>
               ))}

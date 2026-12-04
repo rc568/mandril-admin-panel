@@ -1,7 +1,7 @@
 import { SelectField, TextareaField } from '@/components/common/form';
 import { FormErrorMessage } from '@/components/common/form-error-message';
 import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
-import { Badge } from '@/components/ui/badge';
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -300,12 +300,11 @@ export const OrderRelatedCreateDialog = ({
                           <div className="font-medium flex flex-wrap gap-1">
                             {product.variantAttributes?.length > 0 &&
                               product.variantAttributes.map((va) => (
-                                <Badge
+                                <BaseBadge
                                   key={`${product.id}-${va.attributeId}-${va.valueId}`}
-                                  className="bg-amber-200 text-primary"
-                                >
-                                  {va.attribute}: {va.value}
-                                </Badge>
+                                  label={`${va.attribute}: ${va.value}`}
+                                  variant="variantAttribute"
+                                />
                               ))}
                           </div>
                           <span className="text-xs text-muted-foreground">Cantidad original: {product.quantity}</span>
@@ -398,12 +397,11 @@ export const OrderRelatedCreateDialog = ({
                                       <span>{variant.name}</span>
                                       {variant.variantAttributes?.length > 0 &&
                                         variant.variantAttributes.map((va) => (
-                                          <Badge
+                                          <BaseBadge
                                             key={`${va.attributeId}-${va.valueId}`}
-                                            className="bg-amber-200 text-primary"
-                                          >
-                                            {va.attribute}: {va.value}
-                                          </Badge>
+                                            label={`${va.attribute}: ${va.value}`}
+                                            variant="variantAttribute"
+                                          />
                                         ))}
                                     </div>
                                     <span className="text-xs text-muted-foreground">
@@ -454,12 +452,12 @@ export const OrderRelatedCreateDialog = ({
                             <TableCell className="min-w-48">
                               <div className="font-medium">{field.name}</div>
                               {field.variantAttributes.map((attribute) => (
-                                <Badge
+                                <BaseBadge
                                   key={`${field.id}-${attribute.attributeId}-${attribute.valueId}`}
-                                  className="mr-1 mt-1 bg-amber-200 text-primary"
-                                >
-                                  {attribute.attribute}: {attribute.value}
-                                </Badge>
+                                  label={`${attribute.attribute}: ${attribute.value}`}
+                                  variant="variantAttribute"
+                                  className="mr-1 mt-1"
+                                />
                               ))}
                               {quantity > stock && (
                                 <p className="mt-1 text-xs text-destructive">Stock disponible: {stock}</p>
