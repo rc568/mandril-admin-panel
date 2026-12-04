@@ -60,7 +60,7 @@ export const SupplierOrderReceiptCard = ({
     Boolean(details?.items.length);
 
   return (
-    <article className="space-y-3 rounded-md border p-3">
+    <article className="space-y-3 rounded-md border not-first:border-t-0 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-sm font-semibold">Paquete #{receipt.sequenceNumber}</p>
@@ -69,9 +69,6 @@ export const SupplierOrderReceiptCard = ({
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-full border px-2 py-1">
             {receipt.reviewStatus === 'COMPLETED' ? 'Revisado' : 'Pendiente de revisión'}
-          </span>
-          <span className="rounded-full border px-2 py-1">
-            {receipt.inventoryPosted ? 'Ingresado a inventario' : 'Sin ingreso a inventario'}
           </span>
         </div>
       </div>
@@ -157,14 +154,16 @@ export const SupplierOrderReceiptCard = ({
         )}
         {receipt.reviewStatus === 'COMPLETED' && !receipt.inventoryPosted && !costsReady && (
           <p className="self-center text-xs text-muted-foreground">
-            Calcula el costo final antes de ingresar este paquete.
+            Paquete no ingresado al inventario, se debe calcular primero los costos.
           </p>
         )}
         {receipt.inventoryPosted && (
-          <span className="inline-flex items-center gap-1 self-center text-xs text-success">
-            <PackageCheck className="size-4" />
-            Stock actualizado
-          </span>
+          <p>
+            <span className="inline-flex items-center gap-1 self-center text-xs text-success">
+              <PackageCheck className="size-4" />
+              Ingresado al inventario
+            </span>
+          </p>
         )}
       </div>
 

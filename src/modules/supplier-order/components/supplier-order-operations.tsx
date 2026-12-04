@@ -7,13 +7,15 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Separator } from '@/components/ui/separator';
 import { useSupplierOrderWorkflowMutation, useSupplierReceipts } from '@/hooks/query/supplier-order';
-import { useQueries } from '@tanstack/react-query';
-import { Calculator, LockKeyhole, Plus, Settings2 } from 'lucide-react';
-import { useState } from 'react';
-import type { SupplierOrder } from '../interfaces/api';
-import { getSupplierOrderReceiptAction } from '../actions';
 import { supplierOrderKeys } from '@/hooks/query/supplier-order/supplier-orders.keys';
+import { useQueries } from '@tanstack/react-query';
+import { Banknote, Calculator, Info, LockKeyhole, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { getSupplierOrderReceiptAction } from '../actions';
+import type { SupplierOrder } from '../interfaces/api';
 import { ProjectedExchangeRateDialog } from './projected-exchange-rate-dialog';
 import { SupplierOrderExpensesSection } from './supplier-order-expenses-section';
 import { SupplierOrderReceiptCard } from './supplier-order-receipt-card';
@@ -59,6 +61,12 @@ export const SupplierOrderOperations = ({ order }: Props) => {
     receipts?.length && receipts.every((receipt) => receipt.reviewStatus === 'COMPLETED')
   );
   const anyReceiptPosted = (receipts ?? []).some((receipt) => receipt.inventoryPosted);
+  const canManageExpenses =
+    order.recordOrigin === 'SYSTEM' &&
+    order.status !== 'CANCELLED' &&
+    !isLoadingReceipts &&
+    !receiptsError &&
+    !anyReceiptPosted;
   const canUpdateRate =
     order.recordOrigin === 'SYSTEM' &&
     order.currency === 'USD' &&
@@ -85,9 +93,11 @@ export const SupplierOrderOperations = ({ order }: Props) => {
 
   return (
     <div className="space-y-4">
-      <SupplierOrderExpensesSection order={order} editable={isReceivingStatus && order.recordOrigin === 'SYSTEM'} />
+      <SupplierOrderExpensesSection order={order} editable={canManageExpenses} />
 
-      <section className="space-y-3 rounded-lg border p-4">
+      <Separator />
+
+      <section className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">Recepciones ({receipts?.length ?? 0})</h2>
@@ -128,7 +138,7 @@ export const SupplierOrderOperations = ({ order }: Props) => {
         ) : receiptsError ? (
           <p className="text-sm text-destructive">No se pudieron cargar las recepciones.</p>
         ) : receipts?.length ? (
-          <div className="space-y-3">
+          <div>
             {receipts.map((receipt, index) => (
               <SupplierOrderReceiptCard
                 key={receipt.id}
@@ -152,55 +162,87 @@ export const SupplierOrderOperations = ({ order }: Props) => {
           <div className="space-y-2">
             {!allReceiptsReviewed && !isLoadingReceipts && !receiptsError && (
               <p className="text-xs text-muted-foreground">
-                Completa la revisión de todos los paquetes antes de cerrar la recepción.
+                {receipts?.length
+                  ? 'Completa la revisión de todos los paquetes antes de cerrar la recepción.'
+                  : 'Registra y revisa al menos un paquete antes de cerrar la recepción.'}
               </p>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={closeReceiving.isPending || isLoadingReceipts || receiptsError || !allReceiptsReviewed}
-              onClick={() => setIsCloseDialogOpen(true)}
-            >
-              <LockKeyhole className="size-4" />
-              Cerrar recepción
-            </Button>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={closeReceiving.isPending || isLoadingReceipts || receiptsError || !allReceiptsReviewed}
+                onClick={() => setIsCloseDialogOpen(true)}
+              >
+                <LockKeyhole className="size-4" />
+                Cerrar recepción
+              </Button>
+            </div>
           </div>
         )}
       </section>
 
-      <section className="space-y-3 rounded-lg border p-4">
+      <Separator />
+
+      <section className="space-y-2">
         <div>
-          <h2 className="font-semibold">Costos de compra</h2>
-          <p className="text-sm text-muted-foreground">
-            Distribuye los gastos entre productos según el valor de sus líneas. El pago al proveedor es informativo y no
-            se suma como gasto adicional.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            El algoritmo no registra un IGV por gasto; usa solo <code>includesIgv</code> de la orden. Agrega el 18 % al
-            costo en soles si esa opción está desactivada.
-          </p>
+          <div className="flex items-start justify-between gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <div className="flex min-w-0 items-center gap-1">
+                  <h2 className="font-semibold">Calculadora de costos</h2>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6 shrink-0 text-muted-foreground"
+                    aria-label="¿Cómo se calcula?"
+                  >
+                    <Info className="size-4" />
+                  </Button>
+                </div>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                collisionPadding={16}
+                className="w-[min(20rem,calc(100vw-2rem))] text-sm text-muted-foreground"
+              >
+                Suma el pago al proveedor y los gastos adicionales registrados para calcular el costo total por
+                producto. Si los gastos no incluyen IGV, se suma 18% al costo en soles.
+              </PopoverContent>
+            </Popover>
+            {costsReadyToCalculate && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={calculateCosts.isPending}
+                onClick={() => setIsCalculateDialogOpen(true)}
+              >
+                <Calculator className="size-4" />
+                {calculateCosts.isPending
+                  ? 'Calculando...'
+                  : calculatedCostsExist
+                    ? 'Recalcular costos'
+                    : 'Calcular costos'}
+              </Button>
+            )}
+          </div>
         </div>
         {order.currency === 'USD' && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>Tipo de cambio: {order.projectedExchangeRate ?? 'No definido'}</span>
+          <div className="flex flex-col justify-between items-start gap-2 text-sm">
+            <p>
+              Tipo de cambio: <span className="font-medium">{order.projectedExchangeRate ?? 'No definido'}</span>
+            </p>
             {canUpdateRate && (
               <Button type="button" size="sm" variant="outline" onClick={() => setIsRateDialogOpen(true)}>
-                <Settings2 className="size-4" />
+                <Banknote className="size-4" />
                 {order.projectedExchangeRate ? 'Editar tipo de cambio' : 'Definir tipo de cambio'}
               </Button>
             )}
           </div>
         )}
-        {costsReadyToCalculate ? (
-          <Button type="button" disabled={calculateCosts.isPending} onClick={() => setIsCalculateDialogOpen(true)}>
-            <Calculator className="size-4" />
-            {calculateCosts.isPending
-              ? 'Calculando...'
-              : calculatedCostsExist
-                ? 'Recalcular costos'
-                : 'Calcular costos'}
-          </Button>
-        ) : (
+        {!costsReadyToCalculate && (
           <p className="text-xs text-muted-foreground">
             {anyReceiptPosted
               ? 'Los costos ya se registraron en inventario y no se pueden volver a calcular.'
@@ -209,7 +251,7 @@ export const SupplierOrderOperations = ({ order }: Props) => {
                 : purchaseLines.length === 0
                   ? 'La orden no tiene líneas de compra para calcular.'
                   : order.costCalculationVersion !== 'LEGACY_V1'
-                    ? 'Esta versión del cálculo todavía no está disponible en el frontend.'
+                    ? 'Esta versión del cálculo todavía no está disponible.'
                     : order.currency === 'USD' && !order.projectedExchangeRate
                       ? 'Define el tipo de cambio antes de calcular el costo en soles.'
                       : 'Completa la moneda y los importes de los gastos en la moneda de la orden.'}
