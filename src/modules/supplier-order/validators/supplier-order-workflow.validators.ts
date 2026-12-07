@@ -14,6 +14,16 @@ export const getSupplierOrderReceiptItemsSchema = (
             productVariantId: z.number().int().positive().optional(),
             displayName: z.string().optional(),
             displayCode: z.string().optional(),
+            displayVariantAttributes: z
+              .array(
+                z.object({
+                  attribute: z.string(),
+                  value: z.string(),
+                  attributeId: z.number().int(),
+                  valueId: z.number().int()
+                })
+              )
+              .optional(),
             availableQuantity: z.number().int().min(0).max(2147483647),
             defectiveQuantity: z.number().int().min(0).max(2147483647),
             observation: z.string()

@@ -1,7 +1,7 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { InputField, TextareaField } from '@/components/common/form';
 import { FormErrorMessage } from '@/components/common/form-error-message';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -10,13 +10,14 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
 import { useSupplierOrderWorkflowMutation } from '@/hooks/query/supplier-order';
+import type { SearchProductVariant } from '@/modules/products/interfaces/api/get-search-product-variants.interface';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import type { SearchProductVariant } from '@/modules/products/interfaces/api/get-search-product-variants.interface';
 import type { SupplierOrder, SupplierOrderReceiptWithItems } from '../interfaces/api';
 import {
   getSupplierOrderReceiptItemsSchema,
@@ -72,8 +73,9 @@ export const SupplierOrderReceiptItemsDialog = ({ order, receipts, receipt, mode
         .filter((item) => !item.supplierOrderProductId && !item.sourceIssueId)
         .map((item) => ({
           productVariantId: item.productVariantId,
-          displayName: `Producto no previsto · Variante #${item.productVariantId}`,
-          displayCode: '',
+          displayName: item.productVariant.productParent.name,
+          displayCode: item.productVariant.code,
+          displayVariantAttributes: item.productVariant.variantAttributes,
           availableQuantity: item.availableQuantity,
           defectiveQuantity: item.defectiveQuantity,
           observation: item.observation ?? ''
@@ -122,6 +124,7 @@ export const SupplierOrderReceiptItemsDialog = ({ order, receipts, receipt, mode
       productVariantId: variant.variantId,
       displayName: variant.name,
       displayCode: variant.code,
+      displayVariantAttributes: variant.variantAttributes,
       availableQuantity: 0,
       defectiveQuantity: 0,
       observation: ''
@@ -188,13 +191,25 @@ export const SupplierOrderReceiptItemsDialog = ({ order, receipts, receipt, mode
               const productName =
                 line?.productVariant.productParent.name ?? item?.displayName ?? 'Producto no previsto';
               const productCode = line?.productVariant.code ?? item?.displayCode;
+              const variantAttributes = line?.productVariant.variantAttributes ?? item?.displayVariantAttributes ?? [];
               return (
                 <div
                   key={field.fieldKey}
                   className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_8rem_8rem] sm:items-center"
                 >
-                  <div>
+                  <div className="space-y-1">
                     <p className="text-sm font-medium">{productName}</p>
+                    {variantAttributes.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {variantAttributes.map((attribute) => (
+                          <BaseBadge
+                            key={`${attribute.attributeId}-${attribute.valueId}`}
+                            label={`${attribute.attribute}: ${attribute.value}`}
+                            variant="variantAttribute"
+                          />
+                        ))}
+                      </div>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {productCode ? `${productCode} · ` : ''}
                       {line ? `Pendientes según revisiones: ${remaining}` : 'Producto no previsto'}
@@ -279,8 +294,17 @@ export const SupplierOrderReceiptItemsDialog = ({ order, receipts, receipt, mode
                             key={variant.variantId}
                             className="flex items-center justify-between gap-3 border-b p-3 last:border-0"
                           >
-                            <div className="min-w-0">
+                            <div className="space-y-1 min-w-0">
                               <p className="truncate text-sm font-medium">{variant.name}</p>
+                              <div className="flex flex-wrap gap-1">
+                                {variant.variantAttributes.map((attribute) => (
+                                  <BaseBadge
+                                    key={`${attribute.attributeId}-${attribute.valueId}`}
+                                    label={`${attribute.attribute}: ${attribute.value}`}
+                                    variant="variantAttribute"
+                                  />
+                                ))}
+                              </div>
                               <p className="text-xs text-muted-foreground">{variant.code}</p>
                             </div>
                             <Button
