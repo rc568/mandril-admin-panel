@@ -7,6 +7,13 @@ export type SupplierOrderReviewStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 export type SupplierOrderCurrency = 'PEN' | 'USD';
 export type SupplierOrderProductType = SupplierOrderType;
 
+export interface SupplierOrderVariantAttribute {
+  value: string;
+  valueId: number;
+  attribute: string;
+  attributeId: number;
+}
+
 export interface SupplierOrderProductPayload {
   id?: string;
   productVariantId: number;
@@ -47,6 +54,7 @@ export interface SupplierOrderProduct {
     code: string;
     isActive: boolean;
     deletedAt: string | null;
+    variantAttributes: SupplierOrderVariantAttribute[];
     productParent: { id: number; name: string };
   };
 }

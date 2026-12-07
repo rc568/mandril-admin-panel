@@ -1,4 +1,4 @@
-import type { SupplierOrder } from './supplier-order.interface';
+import type { SupplierOrder, SupplierOrderVariantAttribute } from './supplier-order.interface';
 
 export type SupplierOrderReceiptReviewStatus = 'PENDING' | 'COMPLETED';
 
@@ -12,6 +12,12 @@ export interface SupplierOrderReceiptItem {
   sourceIssueId: string | null;
   unplannedUnitCostPen: string | null;
   observation: string | null;
+  productVariant: {
+    id: number;
+    code: string;
+    variantAttributes: SupplierOrderVariantAttribute[];
+    productParent: { id: number; name: string };
+  };
 }
 
 export interface SupplierOrderReceipt {

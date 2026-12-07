@@ -1,3 +1,4 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -104,6 +105,17 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                   <div key={product.id} className="flex flex-wrap items-stretch justify-between gap-3 py-3 text-sm">
                     <div>
                       <p className="font-medium">{product.productVariant.productParent.name}</p>
+                      {product.productVariant.variantAttributes.length > 0 && (
+                        <div className="flex flex-wrap gap-1 py-1">
+                          {product.productVariant.variantAttributes.map((attribute) => (
+                            <BaseBadge
+                              key={`${attribute.attributeId}-${attribute.valueId}`}
+                              label={`${attribute.attribute}: ${attribute.value}`}
+                              variant="variantAttribute"
+                            />
+                          ))}
+                        </div>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {product.productVariant.code} · {product.type === 'PURCHASE' ? 'Compra' : 'Compensación'} ·{' '}
                         {product.quantityOrdered} unidades
