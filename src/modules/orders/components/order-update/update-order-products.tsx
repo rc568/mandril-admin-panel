@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import { formatCurrency } from '@/lib/currency';
-import { cn } from '@/lib/utils';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useWatch, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
@@ -55,81 +55,47 @@ export const UpdateOrderProducts = ({ products, addProduct, deleteProduct, contr
           placeholder="Buscar productos para agregar..."
         />
         {showProductList && (
-          <div className="absolute left-0 right-0 top-[80%] z-50 rounded-lg border shadow-lg">
-            {isLoading ? (
-              <div className="max-h-64 bg-background px-4 py-2 text-sm text-muted-foreground">Buscando...</div>
-            ) : isError ? (
-              <div className="max-h-64 bg-background px-4 py-2 text-sm text-destructive">
-                No se pudo buscar productos. Intenta nuevamente.
-              </div>
-            ) : variants?.products.length === 0 ? (
-              <div className="max-h-64 bg-background px-4 py-2 text-sm text-muted-foreground">
-                No se encontraron productos.
-              </div>
-            ) : (
-              <ul className="max-h-60 divide-y overflow-y-auto bg-background">
-                {variants?.products.map((variant) => {
-                  const isSelected = selectedVariantIds.includes(variant.variantId);
-                  const isOutOfStock = variant.availableQuantity < 1;
-                  const disabled = isSelected || isOutOfStock;
-
-                  return (
-                    <li
-                      key={variant.variantId}
-                      className={cn('px-4 py-2 transition-colors hover:bg-accent', {
-                        'hover:bg-transparent': disabled
-                      })}
-                    >
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        className={cn('w-full text-left', { 'cursor-not-allowed opacity-50': disabled })}
-                        onClick={() => {
-                          if (disabled) return;
-                          addProduct({
-                            variantId: variant.variantId,
-                            type: 'SALE',
-                            quantity: 1,
-                            price: Number(variant.price),
-                            name: variant.name,
-                            code: variant.code,
-                            purchasePrice: Number(variant.purchasePrice),
-                            currentStock: variant.availableQuantity,
-                            availabilityKnown: true,
-                            variantAttributes: variant.variantAttributes
-                          });
-                          setShowProductList(false);
-                          setSearch('');
-                          setSearchInputKey((key) => key + 1);
-                        }}
-                        onMouseDown={(event) => event.preventDefault()}
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <div className="flex flex-col gap-1 text-sm">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span>{variant.name}</span>
-                              {variant.variantAttributes.map((attribute) => (
-                                <BaseBadge
-                                  key={`${attribute.attributeId}-${attribute.valueId}`}
-                                  label={`${attribute.attribute}: ${attribute.value}`}
-                                  variant="variantAttribute"
-                                />
-                              ))}
-                            </div>
-                            <span className="text-muted-foreground">
-                              {variant.code} · Stock disponible: {variant.availableQuantity}
-                              {isSelected ? ' · Ya está en la orden' : ''}
-                            </span>
-                          </div>
-                          <span className="shrink-0 text-sm font-medium">{formatCurrency(variant.price)}</span>
-                        </div>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          <ProductVariantSearchResults
+            variants={variants?.products ?? []}
+            isLoading={isLoading}
+            isError={isError}
+            isDisabled={(variant) =>
+              selectedVariantIds.includes(variant.variantId) || variant.availableQuantity < 1
+            }
+            getActionLabel={(variant) =>
+              selectedVariantIds.includes(variant.variantId)
+                ? 'Ya está en la orden'
+                : variant.availableQuantity < 1
+                  ? 'Sin stock'
+                  : 'Agregar'
+            }
+            getStockText={(variant) =>
+              `${variant.code} · Stock disponible: ${variant.availableQuantity}${
+                selectedVariantIds.includes(variant.variantId) ? ' · Ya está en la orden' : ''
+              }`
+            }
+            getPriceText={(variant) => formatCurrency(variant.price)}
+            loadingMessage="Buscando..."
+            errorMessage="No se pudo buscar productos. Intenta nuevamente."
+            emptyMessage="No se encontraron productos."
+            onSelect={(variant) => {
+              addProduct({
+                variantId: variant.variantId,
+                type: 'SALE',
+                quantity: 1,
+                price: Number(variant.price),
+                name: variant.name,
+                code: variant.code,
+                purchasePrice: Number(variant.purchasePrice),
+                currentStock: variant.availableQuantity,
+                availabilityKnown: true,
+                variantAttributes: variant.variantAttributes
+              });
+              setShowProductList(false);
+              setSearch('');
+              setSearchInputKey((key) => key + 1);
+            }}
+          />
         )}
       </div>
 

@@ -1,7 +1,8 @@
+import { BaseBadge } from '@/components/common/base-badge';
 import { SelectField, TextareaField } from '@/components/common/form';
 import { FormErrorMessage } from '@/components/common/form-error-message';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
-import { BaseBadge } from '@/components/common/base-badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,6 @@ import { useOrderMutation } from '@/hooks/query/order';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
 import { useSalesChannel } from '@/hooks/query/sales-channel';
 import { formatCurrency } from '@/lib/currency';
-import { cn } from '@/lib/utils';
 import type { SearchProductVariant } from '@/modules/products/interfaces/api/get-search-product-variants.interface';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -360,65 +360,33 @@ export const OrderRelatedCreateDialog = ({
                   placeholder="Buscar productos..."
                 />
                 {showProductList && (
-                  <div className="absolute left-0 right-0 top-[80%] z-50 rounded-lg border shadow-lg">
-                    {isSearching ? (
-                      <div className="bg-background px-4 py-2 text-sm text-muted-foreground">Buscando...</div>
-                    ) : isSearchError ? (
-                      <div className="bg-background px-4 py-2 text-sm text-destructive">
-                        No se pudieron buscar productos. Intenta nuevamente.
-                      </div>
-                    ) : searchResults?.products.length === 0 ? (
-                      <div className="bg-background px-4 py-2 text-sm text-muted-foreground">
-                        No se encontraron productos.
-                      </div>
-                    ) : (
-                      <ul className="max-h-60 divide-y overflow-y-auto bg-background">
-                        {searchResults?.products.map((variant) => {
-                          const isSelected = saleProductsWatch.some(
-                            (product) => product.variantId === variant.variantId
-                          );
-                          const isDisabled = isSelected || variant.availableQuantity < 1;
-
-                          return (
-                            <li
-                              key={variant.variantId}
-                              className={cn('px-4 py-2 hover:bg-accent', { 'opacity-50': isDisabled })}
-                            >
-                              <button
-                                type="button"
-                                disabled={isDisabled}
-                                className="w-full text-left cursor-pointer disabled:cursor-not-allowed"
-                                onClick={() => addSaleProduct(variant)}
-                                onMouseDown={(event) => event.preventDefault()}
-                              >
-                                <div className="flex items-center justify-between">
-                                  <div className="flex flex-col items-start text-sm gap-y-1">
-                                    <div className="flex flex-wrap gap-2">
-                                      <span>{variant.name}</span>
-                                      {variant.variantAttributes?.length > 0 &&
-                                        variant.variantAttributes.map((va) => (
-                                          <BaseBadge
-                                            key={`${va.attributeId}-${va.valueId}`}
-                                            label={`${va.attribute}: ${va.value}`}
-                                            variant="variantAttribute"
-                                          />
-                                        ))}
-                                    </div>
-                                    <span className="text-xs text-muted-foreground">
-                                      {variant.code} - Stock disponible: {variant.availableQuantity}
-                                      {isSelected ? ' · Ya está agregado' : ''}
-                                    </span>
-                                  </div>
-
-                                  <span className="font-medium text-sm">{formatCurrency(variant.price)}</span>
-                                </div>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </div>
+                  <ProductVariantSearchResults
+                    variants={searchResults?.products ?? []}
+                    isLoading={isSearching}
+                    isError={isSearchError}
+                    isDisabled={(variant) =>
+                      saleProductsWatch.some((product) => product.variantId === variant.variantId) ||
+                      variant.availableQuantity < 1
+                    }
+                    getActionLabel={(variant) =>
+                      saleProductsWatch.some((product) => product.variantId === variant.variantId)
+                        ? 'Ya está agregado'
+                        : variant.availableQuantity < 1
+                          ? 'Sin stock'
+                          : 'Agregar'
+                    }
+                    getStockText={(variant) => {
+                      const isSelected = saleProductsWatch.some((product) => product.variantId === variant.variantId);
+                      return `${variant.code} · Stock disponible: ${variant.availableQuantity}${
+                        isSelected ? ' · Ya está agregado' : ''
+                      }`;
+                    }}
+                    getPriceText={(variant) => formatCurrency(variant.price)}
+                    loadingMessage="Buscando..."
+                    errorMessage="No se pudieron buscar productos. Intenta nuevamente."
+                    emptyMessage="No se encontraron productos."
+                    onSelect={addSaleProduct}
+                  />
                 )}
               </div>
               {saleFields.length === 0 ? (
