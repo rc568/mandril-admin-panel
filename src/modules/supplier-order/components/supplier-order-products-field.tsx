@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
 import { cn } from '@/lib/utils';
-import { Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import {
   useWatch,
   type Control,
@@ -52,62 +53,30 @@ export const SupplierOrderProductsField = ({ control, register, errors, fields, 
           aria-label="Buscar producto o variante"
         />
         {search.trim().length >= 2 && (
-          <div className="absolute left-0 right-0 top-full z-30 max-h-72 overflow-y-auto rounded-md border bg-popover shadow-lg">
-            {isFetching ? (
-              <p className="p-3 text-sm text-muted-foreground">Buscando variantes...</p>
-            ) : isError ? (
-              <p className="p-3 text-sm text-destructive">No se pudieron buscar variantes.</p>
-            ) : data?.products.length ? (
-              data.products.map((variant) => {
-                const selected = selectedIds.includes(variant.variantId);
-                return (
-                  <div
-                    key={variant.variantId}
-                    className="flex items-center justify-between gap-3 border-b p-3 last:border-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{variant.name}</p>
-                      <div className="flex flex-wrap gap-1 py-1">
-                        {variant.variantAttributes.map((item) => (
-                          <BaseBadge
-                            key={`${item.attributeId}-${item.valueId}`}
-                            label={`${item.attribute}: ${item.value}`}
-                            variant="variantAttribute"
-                          />
-                        ))}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {variant.code} · Stock actual: {variant.availableQuantity}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={selected}
-                      onClick={() => {
-                        append({
-                          productVariantId: variant.variantId,
-                          type: 'PURCHASE',
-                          quantityOrdered: 1,
-                          unitPrice: Number(variant.purchasePrice),
-                          name: variant.name,
-                          code: variant.code,
-                          variantAttributes: variant.variantAttributes
-                        });
-                        setSearch('');
-                      }}
-                    >
-                      <Plus className="size-4" />
-                      {selected ? 'Agregado' : 'Agregar'}
-                    </Button>
-                  </div>
-                );
-              })
-            ) : (
-              <p className="p-3 text-sm text-muted-foreground">No se encontraron variantes.</p>
-            )}
-          </div>
+          <ProductVariantSearchResults
+            variants={data?.products ?? []}
+            isLoading={isFetching}
+            isError={isError}
+            isDisabled={(variant) => selectedIds.includes(variant.variantId)}
+            getActionLabel={(variant) => (selectedIds.includes(variant.variantId) ? 'Agregado' : 'Agregar')}
+            getStockText={(variant) => `${variant.code} · Stock actual: ${variant.availableQuantity}`}
+            loadingMessage="Buscando variantes..."
+            errorMessage="No se pudieron buscar variantes."
+            emptyMessage="No se encontraron variantes."
+            className="z-30 bg-popover"
+            onSelect={(variant) => {
+              append({
+                productVariantId: variant.variantId,
+                type: 'PURCHASE',
+                quantityOrdered: 1,
+                unitPrice: Number(variant.purchasePrice),
+                name: variant.name,
+                code: variant.code,
+                variantAttributes: variant.variantAttributes
+              });
+              setSearch('');
+            }}
+          />
         )}
       </div>
       {errors.products?.message && <FormErrorMessage text={errors.products.message} />}

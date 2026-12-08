@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import { formatCurrency } from '@/lib/currency';
-import { cn } from '@/lib/utils';
 import type { SearchProductVariant } from '@/modules/products/interfaces/api/get-search-product-variants.interface';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -68,73 +68,32 @@ export const AddOrderProducts = ({ products, control, addProduct, deleteProduct,
           id="order-products"
           onSearch={onSearch}
           onBlur={() => setShowProductList(false)}
-          onFocus={() => setShowProductList(true)}
+          onFocus={() => setShowProductList(search.trim().length > 0)}
           placeholder="Buscar productos..."
         />
 
         {showProductList && (
-          <div className="absolute left-0 right-0 top-[80%] border rounded-lg z-50 shadow-lg">
-            {isLoading ? (
-              <div className="bg-background max-h-64 py-2 px-4 text-sm text-muted-foreground">Buscando...</div>
-            ) : isError ? (
-              <div className="bg-background max-h-64 py-2 px-4 text-sm text-destructive">
-                Ocurrió un error al consultar los clientes.
-              </div>
-            ) : variants?.products.length === 0 ? (
-              <div className="bg-background max-h-64 py-2 px-4 text-sm text-muted-foreground">Sin resultados</div>
-            ) : (
-              <ul className="max-h-60 overflow-y-auto bg-background divide-y">
-                {variants?.products.map((pv) => {
-                  const isAlreadySelected = currentProductVariantIds.includes(pv.variantId);
-                  const isOutOfStock = pv.availableQuantity === 0;
-
-                  const isDisabled = isAlreadySelected || isOutOfStock;
-
-                  return (
-                    <li
-                      key={pv.variantId}
-                      className={cn('py-2 px-4 hover:bg-accent transition-colors', {
-                        'hover:bg-transparent': isDisabled
-                      })}
-                    >
-                      <button
-                        type="button"
-                        className={cn('w-full cursor-pointer', {
-                          'cursor-auto opacity-60 bg-muted/20': isDisabled
-                        })}
-                        onClick={() => {
-                          if (isDisabled) return;
-                          onClick(pv);
-                        }}
-                        onMouseDown={(e) => e.preventDefault()}
-                      >
-                        <div className="flex justify-between items-center">
-                          <div className="flex flex-col items-start text-sm gap-y-1">
-                            <div className="flex flex-wrap gap-2">
-                              <span>{pv.name}</span>
-                              {pv.variantAttributes?.length > 0 &&
-                                pv.variantAttributes.map((va) => (
-                                  <BaseBadge
-                                    key={`${va.attributeId}-${va.valueId}`}
-                                    label={`${va.attribute}: ${va.value}`}
-                                    variant="variantAttribute"
-                                  />
-                                ))}
-                            </div>
-
-                            <span className="text-muted-foreground">
-                              {pv.code} - Stock: {pv.availableQuantity}
-                            </span>
-                          </div>
-                          <span className="font-medium text-sm">{formatCurrency(pv.price)}</span>
-                        </div>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          <ProductVariantSearchResults
+            variants={variants?.products ?? []}
+            isLoading={isLoading}
+            isError={isError}
+            isDisabled={(variant) =>
+              currentProductVariantIds.includes(variant.variantId) || variant.availableQuantity === 0
+            }
+            getActionLabel={(variant) =>
+              currentProductVariantIds.includes(variant.variantId)
+                ? 'Agregado'
+                : variant.availableQuantity === 0
+                  ? 'Sin stock'
+                  : 'Agregar'
+            }
+            getStockText={(variant) => `${variant.code} · Stock: ${variant.availableQuantity}`}
+            getPriceText={(variant) => formatCurrency(variant.price)}
+            loadingMessage="Buscando..."
+            errorMessage="Ocurrió un error al consultar los productos."
+            emptyMessage="Sin resultados"
+            onSelect={onClick}
+          />
         )}
       </div>
 

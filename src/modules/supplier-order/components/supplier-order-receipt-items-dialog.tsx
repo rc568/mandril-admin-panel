@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
 import { useSupplierOrderWorkflowMutation } from '@/hooks/query/supplier-order';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import type { SearchProductVariant } from '@/modules/products/interfaces/api/get-search-product-variants.interface';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { Plus, Trash2 } from 'lucide-react';
@@ -280,53 +281,28 @@ export const SupplierOrderReceiptItemsDialog = ({ order, receipts, receipt, mode
                       placeholder="Buscar variante por nombre o código"
                     />
                     {showVariantResults && variantSearch.trim().length >= 2 && (
-                      <div className="absolute left-0 right-0 top-full z-50 max-h-56 overflow-y-auto rounded-md border bg-background shadow-lg">
-                        {isSearchingVariants ? (
-                          <p className="p-3 text-sm text-muted-foreground">Buscando variantes...</p>
-                        ) : variantSearchError ? (
-                          <p className="p-3 text-sm text-destructive">No se pudieron buscar variantes.</p>
-                        ) : variantResults?.products.length ? (
-                          variantResults.products.map((variant) => {
-                            const alreadyAdded = items.some((item) => item.productVariantId === variant.variantId);
-                            const alreadyOrdered = order.products.some(
-                              (line) => line.productVariantId === variant.variantId
-                            );
-                            return (
-                              <div
-                                key={variant.variantId}
-                                className="flex items-center justify-between gap-3 border-b p-3 last:border-0"
-                              >
-                                <div className="min-w-0 space-y-1">
-                                  <p className="truncate text-sm font-medium">{variant.name}</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {variant.variantAttributes.map((attribute) => (
-                                      <BaseBadge
-                                        key={`${attribute.attributeId}-${attribute.valueId}`}
-                                        label={`${attribute.attribute}: ${attribute.value}`}
-                                        variant="variantAttribute"
-                                      />
-                                    ))}
-                                  </div>
-                                  <p className="text-xs text-muted-foreground">{variant.code}</p>
-                                </div>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={alreadyAdded || alreadyOrdered}
-                                  onMouseDown={(event) => event.preventDefault()}
-                                  onClick={() => addUnplannedVariant(variant)}
-                                >
-                                  <Plus className="size-4" />
-                                  {alreadyAdded ? 'Agregado' : alreadyOrdered ? 'Ya está en la orden' : 'Agregar'}
-                                </Button>
-                              </div>
-                            );
-                          })
-                        ) : (
-                          <p className="p-3 text-sm text-muted-foreground">No se encontraron variantes.</p>
-                        )}
-                      </div>
+                      <ProductVariantSearchResults
+                        variants={variantResults?.products ?? []}
+                        isLoading={isSearchingVariants}
+                        isError={variantSearchError}
+                        isDisabled={(variant) =>
+                          items.some((item) => item.productVariantId === variant.variantId) ||
+                          order.products.some((line) => line.productVariantId === variant.variantId)
+                        }
+                        getActionLabel={(variant) => {
+                          if (items.some((item) => item.productVariantId === variant.variantId)) return 'Agregado';
+                          if (order.products.some((line) => line.productVariantId === variant.variantId)) {
+                            return 'Ya está en la orden';
+                          }
+                          return 'Agregar';
+                        }}
+                        getStockText={(variant) => variant.code}
+                        loadingMessage="Buscando variantes..."
+                        errorMessage="No se pudieron buscar variantes."
+                        emptyMessage="No se encontraron variantes."
+                        className="max-h-56"
+                        onSelect={addUnplannedVariant}
+                      />
                     )}
                   </div>
                   <Button
