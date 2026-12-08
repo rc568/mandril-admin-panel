@@ -46,13 +46,35 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
         <SheetContent className="overflow-y-auto sm:max-w-2xl">
           <SheetHeader className="border-b px-6">
             <SheetTitle>DETALLE DE ORDEN DE COMPRA</SheetTitle>
-            <SheetDescription>
-              <span className="block">
-                {current.supplier.name} · {current.id.slice(0, 8)}
-              </span>
-              <span className="block">
-                {formatDate(current.createdAt)} · {SUPPLIER_ORDER_STATUS_CONFIG[current.status].label}
-              </span>
+            <SheetDescription asChild>
+              <div>
+                <span className="block">
+                  {current.supplier.name} · {current.id.slice(0, 8)}
+                </span>
+                <span className="block">
+                  {formatDate(current.createdAt)} · {SUPPLIER_ORDER_STATUS_CONFIG[current.status].label}
+                </span>
+                <div className="pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    disabled={!isEditable || !isPurchase || isPending}
+                    onClick={() => {
+                      navigate(`/compras/editar/${current.id}`);
+                      onOpenChange(false);
+                    }}
+                  >
+                    <Pencil className="size-4" />
+                    Editar orden
+                  </Button>
+                  {(!isEditable || !isPurchase) && (
+                    <p className="pt-2 text-center text-xs text-muted-foreground">
+                      Solo se pueden editar órdenes de compra en preparación o en camino.
+                    </p>
+                  )}
+                </div>
+              </div>
             </SheetDescription>
           </SheetHeader>
           <div className="space-y-4 px-6 pb-8">
@@ -174,20 +196,6 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
             )}
             <Separator />
             <div className="grid gap-2 sm:grid-cols-2">
-              {isEditable && isPurchase && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isPending}
-                  onClick={() => {
-                    onOpenChange(false);
-                    navigate(`/compras/editar/${current.id}`);
-                  }}
-                >
-                  <Pencil className="size-4" />
-                  Editar orden
-                </Button>
-              )}
               {current.status === 'PREPARING' && (
                 <Button type="button" disabled={isPending} onClick={() => markInTransit.mutate({ id: current.id })}>
                   <ArrowRight className="size-4" />
