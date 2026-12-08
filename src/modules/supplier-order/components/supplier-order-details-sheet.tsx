@@ -194,31 +194,35 @@ export const SupplierOrderDetailsSheet = ({ order, open, onOpenChange }: Props) 
                 <p className="rounded-lg border bg-muted/30 p-4 text-sm">{current.observation}</p>
               </section>
             )}
-            <Separator />
-            <div className="grid gap-2 sm:grid-cols-2">
-              {current.status === 'PREPARING' && (
-                <Button type="button" disabled={isPending} onClick={() => markInTransit.mutate({ id: current.id })}>
-                  <ArrowRight className="size-4" />
-                  Marcar en camino
-                </Button>
-              )}
-              {isEditable && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={isPending}
-                  onClick={() => setIsCancelDialogOpen(true)}
-                >
-                  Cancelar orden
-                </Button>
-              )}
-              {!isPurchase && (
-                <p className="text-xs text-muted-foreground">
-                  La edición de órdenes de compensación estará disponible cuando el flujo de incidencias esté habilitado
-                  en el backend.
-                </p>
-              )}
-            </div>
+            {(current.status === 'PREPARING' || isEditable) && (
+              <>
+                <Separator />
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {current.status === 'PREPARING' && (
+                    <Button type="button" disabled={isPending} onClick={() => markInTransit.mutate({ id: current.id })}>
+                      <ArrowRight className="size-4" />
+                      Marcar en camino
+                    </Button>
+                  )}
+                  {isEditable && (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      disabled={isPending}
+                      onClick={() => setIsCancelDialogOpen(true)}
+                    >
+                      Cancelar orden
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
+            {!isPurchase && (
+              <p className="text-xs text-muted-foreground">
+                La edición de órdenes de compensación estará disponible cuando el flujo de incidencias esté habilitado
+                en el backend.
+              </p>
+            )}
           </div>
         </SheetContent>
       </Sheet>
