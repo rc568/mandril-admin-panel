@@ -18,6 +18,9 @@ export const OrderTableRow = ({ order, onRowClick }: Props) => {
 
   return (
     <TableRow key={order.id} onClick={() => onRowClick(order)} className="cursor-pointer group">
+      <TableCell>
+        <BaseBadge label={order.channel} className={SALES_CHANNEL_CONFIG[order.channel]?.className} />
+      </TableCell>
       <TableCell className="text-xs">{formatDate(order.createdAt)}</TableCell>
       <TableCell>
         <div className="text-foreground text-xs">
@@ -42,9 +45,7 @@ export const OrderTableRow = ({ order, onRowClick }: Props) => {
           className={cn('bg-transparent', ORDER_TYPE_CONFIG[order.type].className)}
         />
       </TableCell>
-      <TableCell>
-        <BaseBadge label={order.channel} className={SALES_CHANNEL_CONFIG[order.channel]?.className} />
-      </TableCell>
+
       <TableCell>
         <BaseBadge {...ORDER_STATUS_CONFIG[order.status]} />
       </TableCell>

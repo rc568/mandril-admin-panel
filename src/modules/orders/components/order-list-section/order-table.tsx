@@ -27,11 +27,11 @@ export const OrderTable = ({ orders, onRowClick, children }: Props) => {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Canal</TableHead>
               <TableHead>Fecha</TableHead>
               <TableHead>Cliente</TableHead>
               <TableHead>Facturación</TableHead>
               <TableHead>Tipo</TableHead>
-              <TableHead>Canal</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead className="text-right">Productos</TableHead>
               <TableHead className="text-right">Venta Total</TableHead>
