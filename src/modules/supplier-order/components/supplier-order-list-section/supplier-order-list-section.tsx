@@ -1,16 +1,16 @@
-import { CustomPagination } from '@/components/common/custom-pagination';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { BaseBadge } from '@/components/common/base-badge';
+import { CustomPagination } from '@/components/common/custom-pagination';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate } from '@/lib/date-utils';
 import { cn } from '@/lib/utils';
-import { formatSupplierOrderCurrency } from '../../utils/format-supplier-order-currency';
 import {
   SUPPLIER_ORDER_REVIEW_STATUS_CONFIG,
   SUPPLIER_ORDER_STATUS_CONFIG,
   SUPPLIER_ORDER_TYPE_CONFIG
 } from '../../constants/supplier-order.constants';
 import type { GetSupplierOrdersResponse, SupplierOrder, SupplierOrderQueryParams } from '../../interfaces/api';
+import { formatSupplierOrderCurrency } from '../../utils/format-supplier-order-currency';
 
 interface Props {
   data: GetSupplierOrdersResponse;
@@ -30,7 +30,7 @@ export const SupplierOrderListSection = ({ data, page, setFilter, onSelectOrder 
             <TableHead>Tipo</TableHead>
             <TableHead>Estado del envío</TableHead>
             <TableHead>Estado de revisión</TableHead>
-            <TableHead>Productos</TableHead>
+            <TableHead className="text-right">Productos</TableHead>
             <TableHead className="text-right">Pago proveedor</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
@@ -62,7 +62,7 @@ export const SupplierOrderListSection = ({ data, page, setFilter, onSelectOrder 
                   'No recibido'
                 )}
               </TableCell>
-              <TableCell className="font-medium">
+              <TableCell className="font-medium text-right">
                 {order.products.reduce((total, product) => total + product.quantityOrdered, 0)}
               </TableCell>
               <TableCell className="font-medium text-right">
