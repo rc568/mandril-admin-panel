@@ -13,6 +13,7 @@ import { useOrderMutation } from '@/hooks/query/order';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date-utils';
 import { notifyToast } from '@/lib/toast/toast-adapter';
+import { cn } from '@/lib/utils';
 import { ArrowLeftRight, Edit, MoreHorizontal, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -245,7 +246,7 @@ export const OrderDetailsSheet = ({ order, open, onOpenChange }: Props) => {
                         </span>
                         <BaseBadge
                           label={ORDER_PRODUCT_TYPE_CONFIG[orderProduct.type].label}
-                          className={ORDER_PRODUCT_TYPE_CONFIG[orderProduct.type].className}
+                          className={cn('bg-transparent', ORDER_PRODUCT_TYPE_CONFIG[orderProduct.type].className)}
                         />
                       </div>
                       <div className="font-medium flex flex-wrap gap-1">

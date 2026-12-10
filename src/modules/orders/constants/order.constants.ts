@@ -27,8 +27,8 @@ export const ORDER_TYPE_CONFIG = {
 } as const satisfies Record<OrderType, { label: string; className: string }>;
 
 export const ORDER_PRODUCT_TYPE_CONFIG = {
-  SALE: { label: 'Venta', className: 'bg-green-100 text-green-800' },
-  RETURN: { label: 'Devolución', className: 'bg-red-100 text-red-800' }
+  SALE: { label: 'Venta', className: 'text-green-600 border border-green-600' },
+  RETURN: { label: 'Devolución', className: 'text-red-600 border border-red-600' }
 } as const satisfies Record<OrderProductType, { label: string; className: string }>;
 
 export const RETURN_CONDITION_CONFIG = {
