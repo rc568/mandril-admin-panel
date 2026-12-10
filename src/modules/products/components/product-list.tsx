@@ -27,12 +27,12 @@ export const ProductList = ({ products, children }: Props) => {
             <TableRow>
               <TableHead>Código</TableHead>
               <TableHead>Producto</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead>Costo de compra</TableHead>
-              <TableHead>Ganancia (%)</TableHead>
-              <TableHead>Precio Venta</TableHead>
-              <TableHead>Visibilidad</TableHead>
               <TableHead>Estado Stock</TableHead>
+              <TableHead className="text-right">Stock</TableHead>
+              <TableHead className="text-right">Costo de compra</TableHead>
+              <TableHead className="text-right">Ganancia (%)</TableHead>
+              <TableHead className="text-right">Precio Venta</TableHead>
+              <TableHead>Visibilidad</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
             </TableRow>
           </TableHeader>

@@ -16,9 +16,9 @@ type StockStatus = 'Sin Stock' | 'Bajo Stock' | 'En Stock';
 
 const getStatusBadge = (isActive: boolean) => {
   if (!isActive) {
-    return <Badge variant="destructive">No activo</Badge>;
+    return <Badge className="border border-destructive text-destructive bg-transparent">No activo</Badge>;
   }
-  return <Badge className="bg-green-100 text-green-800">Activo</Badge>;
+  return <Badge className="border border-success text-success bg-transparent">Activo</Badge>;
 };
 
 const getStockStatusBadge = (stockStatus: StockStatus) => {
@@ -42,12 +42,12 @@ export const ProductListItem = ({ product }: Props) => {
         <TableCell className="font-medium">
           <Link to={`editar/${product.slug}`}>{product.name}</Link>
         </TableCell>
-        <TableCell>{variant.availableQuantity}</TableCell>
-        <TableCell>{formatCurrency(variant.purchasePrice)}</TableCell>
-        <TableCell>{formatPercentage(variant.profitPercentage)}</TableCell>
-        <TableCell className="font-medium">{formatCurrency(variant.price)}</TableCell>
-        <TableCell>{getStatusBadge(variant.isActive)}</TableCell>
         <TableCell>{getStockStatusBadge(variant.stockStatus)}</TableCell>
+        <TableCell className="text-right">{variant.availableQuantity}</TableCell>
+        <TableCell className="text-right">{formatCurrency(variant.purchasePrice)}</TableCell>
+        <TableCell className="text-right">{formatPercentage(variant.profitPercentage)}</TableCell>
+        <TableCell className="font-medium text-right">{formatCurrency(variant.price)}</TableCell>
+        <TableCell>{getStatusBadge(variant.isActive)}</TableCell>
         <TableCell className="flex gap-2 justify-end items-center">
           <Link
             to={`editar/${product.slug}`}
@@ -87,12 +87,12 @@ export const ProductListItem = ({ product }: Props) => {
               ))}
             </div>
           </TableCell>
-          <TableCell>{variant.availableQuantity}</TableCell>
-          <TableCell>{formatCurrency(variant.purchasePrice)}</TableCell>
-          <TableCell>{formatPercentage(variant.profitPercentage)}</TableCell>
-          <TableCell className="font-medium">{formatCurrency(variant.price)}</TableCell>
-          <TableCell>{getStatusBadge(variant.isActive)}</TableCell>
           <TableCell>{getStockStatusBadge(variant.stockStatus)}</TableCell>
+          <TableCell className="text-right">{variant.availableQuantity}</TableCell>
+          <TableCell className="text-right">{formatCurrency(variant.purchasePrice)}</TableCell>
+          <TableCell className="text-right">{formatPercentage(variant.profitPercentage)}</TableCell>
+          <TableCell className="font-medium text-right">{formatCurrency(variant.price)}</TableCell>
+          <TableCell>{getStatusBadge(variant.isActive)}</TableCell>
           <TableCell>
             <div className="flex gap-2 justify-end items-center">
               <Link
