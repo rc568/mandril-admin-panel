@@ -28,7 +28,7 @@ export const BILLING_VALIDATION_MESSAGES = {
 } as const;
 
 export const BILLING_STATUS_CONFIG = {
-  PENDING: { label: 'Pendiente', className: 'border-yellow-800 text-yellow-800' },
+  PENDING: { label: 'Pendiente', className: 'border-amber-500 text-amber-500' },
   ISSUED: { label: 'Emitido', className: 'border-green-800 text-green-800' },
   VOIDED: { label: 'Anulado', className: 'border-red-800 text-red-800' }
 } as const satisfies Record<BillingStatus, { label: string; className: string }>;
