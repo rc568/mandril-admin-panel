@@ -68,8 +68,8 @@ export const OrderTableRow = ({ order, onRowClick }: Props) => {
       <TableCell>
         <BaseBadge {...ORDER_STATUS_CONFIG[order.status]} />
       </TableCell>
-      <TableCell className="font-medium">{order.numProducts}</TableCell>
-      <TableCell className="font-medium">{formatCurrency(order.totalSale)}</TableCell>
+      <TableCell className="font-medium text-right">{order.numProducts}</TableCell>
+      <TableCell className="font-medium text-right">{formatCurrency(order.totalSale)}</TableCell>
       <TableCell>
         <MoreHorizontal size={32} className="group-hover:bg-muted transition-colors p-2 rounded-4xl" />
       </TableCell>

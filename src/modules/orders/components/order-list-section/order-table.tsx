@@ -33,8 +33,8 @@ export const OrderTable = ({ orders, onRowClick, children }: Props) => {
               <TableHead>Tipo</TableHead>
               <TableHead>Canal</TableHead>
               <TableHead>Estado</TableHead>
-              <TableHead>Productos</TableHead>
-              <TableHead>Venta Total</TableHead>
+              <TableHead className="text-right">Productos</TableHead>
+              <TableHead className="text-right">Venta Total</TableHead>
               <TableHead aria-label="Acciones"></TableHead>
             </TableRow>
           </TableHeader>
