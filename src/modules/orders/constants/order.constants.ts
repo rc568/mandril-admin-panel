@@ -21,9 +21,9 @@ export const ORDER_STATUS_OPTIONS_ARRAY = Object.entries(ORDER_STATUS_CONFIG).ma
 export const ORDER_STATUS_OPTIONS_WITH_ALL = [{ key: ALL_ORDER_STATUS, label: 'Todas' }, ...ORDER_STATUS_OPTIONS_ARRAY];
 
 export const ORDER_TYPE_CONFIG = {
-  SALE: { label: 'Venta', className: 'text-gray-700' },
-  RETURN: { label: 'Devolución', className: 'text-red-900' },
-  EXCHANGE: { label: 'Cambio', className: 'text-yellow-800' }
+  SALE: { label: 'Venta', className: 'text-green-600 border border-green-600' },
+  RETURN: { label: 'Devolución', className: 'text-red-600 border border-red-600' },
+  EXCHANGE: { label: 'Cambio', className: 'text-indigo-600 border border-indigo-600' }
 } as const satisfies Record<OrderType, { label: string; className: string }>;
 
 export const ORDER_PRODUCT_TYPE_CONFIG = {

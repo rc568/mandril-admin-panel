@@ -2,6 +2,7 @@ import { BaseBadge } from '@/components/common/base-badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date-utils';
+import { cn } from '@/lib/utils';
 import { MoreHorizontal } from 'lucide-react';
 import { BILLING_STATUS_CONFIG } from '../../billing/constants/billing.constants';
 import { NO_INFO, ORDER_STATUS_CONFIG, ORDER_TYPE_CONFIG, SALES_CHANNEL_CONFIG } from '../../constants/order.constants';
@@ -56,7 +57,10 @@ export const OrderTableRow = ({ order, onRowClick }: Props) => {
         )}
       </TableCell>
       <TableCell className="font-medium text-xs">
-        <span className={ORDER_TYPE_CONFIG[order.type].className}>{ORDER_TYPE_CONFIG[order.type].label}</span>
+        <BaseBadge
+          label={ORDER_TYPE_CONFIG[order.type].label}
+          className={cn('bg-transparent', ORDER_TYPE_CONFIG[order.type].className)}
+        />
       </TableCell>
       <TableCell>
         <BaseBadge label={order.channel} className={SALES_CHANNEL_CONFIG[order.channel]?.className} />
