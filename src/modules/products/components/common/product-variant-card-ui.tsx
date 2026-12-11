@@ -1,15 +1,16 @@
-import { InputField } from '@/components/common/form';
+import { DatePickerField, InputField, SwitchField } from '@/components/common/form';
 import { FormErrorMessage } from '@/components/common/form-error-message';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { CURRENCY_SYMBOL } from '@/constants/unit';
+import { formatDateToInputValue, parseDateInputInBusinessTimeZone, toBusinessDateBoundaryIso } from '@/lib/date-utils';
 import { productProfit } from '@/lib/pricing-calculations';
 import { cn } from '@/lib/utils';
 import type { GetAttributesApiResponse } from '@/services/attributes/interfaces/api';
 import { ImageIcon, Info, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { Path, UseFormReturn } from 'react-hook-form';
+import { Controller, type Path, type UseFormReturn } from 'react-hook-form';
 import type { BaseProduct, VariantFieldError } from '../../interfaces/ui';
 import { VariantAttributeField } from '../product-create/variant-attribute-field';
 import { ProfitPercentage } from '../profit-percentage';
@@ -28,6 +29,20 @@ interface Props<T extends BaseProduct> {
   onDelete: (index: number) => void;
 }
 
+type OptionalVariantField =
+  | 'warrantyMonths'
+  | 'lengthCm'
+  | 'widthCm'
+  | 'heightCm'
+  | 'weightGrams'
+  | 'packageLengthCm'
+  | 'packageWidthCm'
+  | 'packageHeightCm'
+  | 'stockAlertThreshold'
+  | 'offerPrice'
+  | 'offerStartsAt'
+  | 'offerEndsAt';
+
 export const ProductVariantCardUI = <T extends BaseProduct>({
   attributes,
   attributesField,
@@ -41,7 +56,17 @@ export const ProductVariantCardUI = <T extends BaseProduct>({
   watchPurchasePrice,
   onDelete
 }: Props<T>) => {
-  const { register } = form;
+  const { register, control } = form;
+
+  const registerOptionalNumber = (name: Path<T>) =>
+    register(name, {
+      setValueAs: (value: string) => (value === '' ? null : Number(value))
+    });
+
+  const variantFieldError = (field: OptionalVariantField) => {
+    const error = variantError?.[field];
+    return error && typeof error === 'object' && 'message' in error ? String(error.message) : undefined;
+  };
 
   const profit = productProfit(watchPrice, watchPurchasePrice);
 
@@ -93,26 +118,6 @@ export const ProductVariantCardUI = <T extends BaseProduct>({
             error={variantError?.price && String(variantError.price.message)}
           />
 
-          {/* <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground shrink-0 grow">Precio Oferta</Label>
-                    <Input className="bg-background" />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground shrink-0 grow">Duración Oferta</Label>
-                    <Input className="bg-background" />
-                    <Calendar
-                      mode="single"
-                      selected={new Date()}
-                      defaultMonth={new Date()}
-                      captionLayout="dropdown"
-                      startMonth={new Date(2021, 1)}
-                      // onSelect={(date) => updateLocalFilters({ startDate: date })}
-                      // disabled={(date) => (localFilters.endDate ? date > localFilters.endDate : false)}
-                      className="pointer-events-auto"
-                    />
-                  </div> */}
-
           <div className="space-y-2">
             <Label asChild className="text-sm font-medium text-foreground">
               <span>Ganancia</span>
@@ -121,11 +126,6 @@ export const ProductVariantCardUI = <T extends BaseProduct>({
               <ProfitPercentage num={profit} />
             </div>
           </div>
-
-          {/* <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground">Stock Alerta</Label>
-                    <Input className="bg-background" />
-                  </div> */}
 
           <div className="space-y-2 min-h-36 row-start-2 col-span-full lg:col-start-3 lg:row-start-1 lg:col-span-2 lg:row-span-2">
             <span className="text-base font-medium text-foreground flex items-center gap-2">
@@ -143,30 +143,152 @@ export const ProductVariantCardUI = <T extends BaseProduct>({
             </div>
           </div>
 
-          {/* <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground">Garantía</Label>
-                    <Input value={'3 meses'} onChange={() => {}} className="bg-background" />
-                  </div>
-
-                  <div className="space-y-1 row-start-5">
-                    <Label className="text-sm font-medium text-foreground">Largo (cm)</Label>
-                    <Input value={'15'} onChange={() => {}} className="bg-background" />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground">Ancho (cm)</Label>
-                    <Input value={'12'} onChange={() => {}} className="bg-background" />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground">Alto (cm)</Label>
-                    <Input value={'11'} onChange={() => {}} className="bg-background" />
-                  </div>
-
-                  <div className="space-y-1">
-                    <Label className="text-sm font-medium text-foreground">Peso (gramos)</Label>
-                    <Input value={'500'} onChange={() => {}} className="bg-background" />
-                  </div> */}
+          <section className="col-span-4 row-start-3 space-y-4 lg:mt-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-medium text-foreground">Detalles de la variante</h3>
+              <Controller
+                control={control}
+                name={`variants.${index}.isActive` as Path<T>}
+                render={({ field }) => (
+                  <SwitchField
+                    label="Visibilidad"
+                    checked={Boolean(field.value)}
+                    onCheckedChange={field.onChange}
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                  />
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <InputField
+                label="Garantía (meses)"
+                type="number"
+                min={1}
+                max={2_147_483_647}
+                step={1}
+                {...registerOptionalNumber(`variants.${index}.warrantyMonths` as Path<T>)}
+                error={variantFieldError('warrantyMonths')}
+              />
+              <InputField
+                label="Largo (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.lengthCm` as Path<T>)}
+                error={variantFieldError('lengthCm')}
+              />
+              <InputField
+                label="Ancho (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.widthCm` as Path<T>)}
+                error={variantFieldError('widthCm')}
+              />
+              <InputField
+                label="Alto (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.heightCm` as Path<T>)}
+                error={variantFieldError('heightCm')}
+              />
+              <InputField
+                label="Peso (g)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.weightGrams` as Path<T>)}
+                error={variantFieldError('weightGrams')}
+              />
+              <InputField
+                label="Largo del empaque (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.packageLengthCm` as Path<T>)}
+                error={variantFieldError('packageLengthCm')}
+              />
+              <InputField
+                label="Ancho del empaque (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.packageWidthCm` as Path<T>)}
+                error={variantFieldError('packageWidthCm')}
+              />
+              <InputField
+                label="Alto del empaque (cm)"
+                type="number"
+                min={0.01}
+                max={9_999_999_999.99}
+                step="0.01"
+                {...registerOptionalNumber(`variants.${index}.packageHeightCm` as Path<T>)}
+                error={variantFieldError('packageHeightCm')}
+              />
+              <InputField
+                label="Umbral de alerta de stock"
+                type="number"
+                min={0}
+                max={2_147_483_647}
+                step={1}
+                {...registerOptionalNumber(`variants.${index}.stockAlertThreshold` as Path<T>)}
+                error={variantFieldError('stockAlertThreshold')}
+              />
+              <InputField
+                label="Precio de oferta"
+                type="number"
+                min={0.000001}
+                max={999_999.999999}
+                step="0.000001"
+                startAdornment={CURRENCY_SYMBOL}
+                {...registerOptionalNumber(`variants.${index}.offerPrice` as Path<T>)}
+                error={variantFieldError('offerPrice')}
+              />
+              <Controller
+                control={control}
+                name={`variants.${index}.offerStartsAt` as Path<T>}
+                render={({ field }) => (
+                  <DatePickerField
+                    label="Inicio de oferta"
+                    value={parseDateInputInBusinessTimeZone(field.value as string | null | undefined)}
+                    onChange={(date) =>
+                      field.onChange(date ? toBusinessDateBoundaryIso(formatDateToInputValue(date), 'start') : null)
+                    }
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                    error={variantFieldError('offerStartsAt')}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name={`variants.${index}.offerEndsAt` as Path<T>}
+                render={({ field }) => (
+                  <DatePickerField
+                    label="Fin de oferta"
+                    value={parseDateInputInBusinessTimeZone(field.value as string | null | undefined)}
+                    onChange={(date) =>
+                      field.onChange(date ? toBusinessDateBoundaryIso(formatDateToInputValue(date), 'end') : null)
+                    }
+                    onBlur={field.onBlur}
+                    name={field.name}
+                    ref={field.ref}
+                    error={variantFieldError('offerEndsAt')}
+                  />
+                )}
+              />
+            </div>
+          </section>
 
           <div className="col-span-4 row-start-4 flex flex-col gap-2">
             <span className="text-base font-medium text-foreground">Atributos</span>

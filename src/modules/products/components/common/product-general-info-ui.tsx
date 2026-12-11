@@ -1,11 +1,11 @@
-import { InputField } from '@/components/common/form';
+import { InputField, SwitchField } from '@/components/common/form';
 import { FormErrorMessage } from '@/components/common/form-error-message';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { GetAttributesApiResponse } from '@/services/attributes/interfaces/api';
 import { Plus } from 'lucide-react';
-import type { Path, UseFormReturn } from 'react-hook-form';
+import { Controller, type Path, type UseFormReturn } from 'react-hook-form';
 import type { BaseProductFields } from '../../interfaces/ui';
 import { CatalogSelectInput } from '../catalog-select-input';
 import { CategorySelectInput } from '../category-select-input';
@@ -32,8 +32,22 @@ export const ProductGeneralInfoUI = <T extends BaseProductFields>({
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="grid-cols-[1fr_auto] grid-rows-1 items-center">
         <CardTitle>Información del producto</CardTitle>
+        <Controller
+          control={control}
+          name={'isActive' as Path<T>}
+          render={({ field }) => (
+            <SwitchField
+              label="Publicado"
+              checked={field.value !== false}
+              onCheckedChange={field.onChange}
+              name={field.name}
+              onBlur={field.onBlur}
+              ref={field.ref}
+            />
+          )}
+        />
       </CardHeader>
       <CardContent>
         <div className="space-y-6">
