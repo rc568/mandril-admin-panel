@@ -4,6 +4,18 @@ import type { EditProductForm } from '../interfaces/ui';
 const INITIAL_VARIANT_VALUE = {
   price: 0,
   purchasePrice: 0,
+  warrantyMonths: undefined,
+  lengthCm: undefined,
+  widthCm: undefined,
+  heightCm: undefined,
+  weightGrams: undefined,
+  packageLengthCm: undefined,
+  packageWidthCm: undefined,
+  packageHeightCm: undefined,
+  stockAlertThreshold: undefined,
+  offerPrice: undefined,
+  offerStartsAt: undefined,
+  offerEndsAt: undefined,
   attributes: [],
   variantId: undefined,
   isActive: true

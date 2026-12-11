@@ -17,7 +17,26 @@ export const ProductCreateVariantsSection = () => {
     <>
       <ProductVariantsSectionUI
         attributesSelectedCount={attributesFieldWatch.length}
-        onAppend={() => append({ price: 0, purchasePrice: 0, attributes: [] })}
+        onAppend={() =>
+          append({
+            price: 0,
+            purchasePrice: 0,
+            attributes: [],
+            warrantyMonths: undefined,
+            lengthCm: undefined,
+            widthCm: undefined,
+            heightCm: undefined,
+            weightGrams: undefined,
+            packageLengthCm: undefined,
+            packageWidthCm: undefined,
+            packageHeightCm: undefined,
+            stockAlertThreshold: undefined,
+            offerPrice: undefined,
+            offerStartsAt: undefined,
+            offerEndsAt: undefined,
+            isActive: true
+          })
+        }
         onRemove={removeVariant}
         variantsField={variantsField}
         VariantCard={ProductCreateVariantCard}
