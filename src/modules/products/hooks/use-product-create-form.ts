@@ -35,7 +35,24 @@ export const useProductCreateForm = () => {
     }
 
     if (newAttributesLength > 0 && variants.length === 1) {
-      return variantsFA.append({ price: 0, purchasePrice: 0, attributes: [] });
+      return variantsFA.append({
+        price: 0,
+        purchasePrice: 0,
+        attributes: [],
+        warrantyMonths: undefined,
+        lengthCm: undefined,
+        widthCm: undefined,
+        heightCm: undefined,
+        weightGrams: undefined,
+        packageLengthCm: undefined,
+        packageWidthCm: undefined,
+        packageHeightCm: undefined,
+        stockAlertThreshold: undefined,
+        offerPrice: undefined,
+        offerStartsAt: undefined,
+        offerEndsAt: undefined,
+        isActive: true
+      });
     }
 
     if (newAttributesLength <= 0 && variants.length > 1) {

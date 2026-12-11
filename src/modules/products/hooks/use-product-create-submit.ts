@@ -14,7 +14,29 @@ export const useProductCreateSubmit = ({ onCreateSuccess }: Props) => {
 
   const form = useForm<CreateProductForm>({
     resolver: standardSchemaResolver(createProductSchema),
-    defaultValues: { variants: [{ attributes: [], price: 0, purchasePrice: 0 }] }
+    defaultValues: {
+      isActive: true,
+      variants: [
+        {
+          attributes: [],
+          price: 0,
+          purchasePrice: 0,
+          warrantyMonths: undefined,
+          lengthCm: undefined,
+          widthCm: undefined,
+          heightCm: undefined,
+          weightGrams: undefined,
+          packageLengthCm: undefined,
+          packageWidthCm: undefined,
+          packageHeightCm: undefined,
+          stockAlertThreshold: undefined,
+          offerPrice: undefined,
+          offerStartsAt: undefined,
+          offerEndsAt: undefined,
+          isActive: true
+        }
+      ]
+    }
   });
 
   const { handleSubmit } = form;

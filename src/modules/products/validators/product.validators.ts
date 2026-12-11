@@ -15,9 +15,57 @@ const variantAttributeValueMapSchema = z.array(
   })
 );
 
+const measurementSchema = z.number().positive().max(9_999_999_999.99).multipleOf(0.01).nullish();
+const offerPriceSchema = z.number().min(0.000001).max(999_999.999999).multipleOf(0.000001).nullish();
+
+interface VariantOfferValues {
+  price: number;
+  offerPrice?: number | null;
+  offerStartsAt?: string | null;
+  offerEndsAt?: string | null;
+}
+
+const getVariantOfferError = ({
+  price,
+  offerPrice,
+  offerStartsAt,
+  offerEndsAt
+}: VariantOfferValues): [string, string] | undefined => {
+  const offerValues = [offerPrice, offerStartsAt, offerEndsAt];
+
+  if (offerValues.every((field) => field === undefined || field === null)) return;
+  if (offerPrice == null) {
+    return [messages.VALIDATION.INCOMPLETE_PRICE_OFFER, 'offerPrice'];
+  }
+  if (offerStartsAt == null) {
+    return [messages.VALIDATION.INCOMPLETE_START_DATE_OFFER, 'offerStartsAt'];
+  }
+  if (offerEndsAt == null) {
+    return [messages.VALIDATION.INCOMPLETE_END_DATE_OFFER, 'offerEndsAt'];
+  }
+
+  if (offerPrice >= price) return [messages.VALIDATION.INVALID_OFFER_PRICE, 'offerPrice'];
+  if (new Date(offerEndsAt).getTime() <= new Date(offerStartsAt).getTime()) {
+    return [messages.VALIDATION.INVALID_OFFER_DATES, 'ooferStartsAt'];
+  }
+};
+
 export const productVariantSchema = z.object({
   price: z.number().positive(),
   purchasePrice: z.number().positive(),
+  warrantyMonths: z.number().int().positive().max(2_147_483_647).nullish(),
+  lengthCm: measurementSchema,
+  widthCm: measurementSchema,
+  heightCm: measurementSchema,
+  weightGrams: measurementSchema,
+  packageLengthCm: measurementSchema,
+  packageWidthCm: measurementSchema,
+  packageHeightCm: measurementSchema,
+  stockAlertThreshold: z.number().int().min(0).max(2_147_483_647).nullish(),
+  offerPrice: offerPriceSchema,
+  offerStartsAt: z.iso.datetime({ offset: true }).nullish(),
+  offerEndsAt: z.iso.datetime({ offset: true }).nullish(),
+  isActive: z.boolean().optional(),
   attributes: variantAttributeValueMapSchema.optional()
 });
 
@@ -31,6 +79,7 @@ export const baseProductSchema = z.object({
   description: z.string().optional(),
   categoryId: smallIntPositive(),
   catalogId: smallIntPositive(),
+  isActive: z.boolean().optional(),
   attributesId: productAttributeSchema.optional()
 });
 
@@ -39,6 +88,13 @@ export const createProductSchema = baseProductSchema
     variants: z.array(productVariantSchema).nonempty()
   })
   .check(({ value, issues }) => {
+    value.variants.forEach((variant, index) => {
+      const array = getVariantOfferError(variant);
+      if (array) {
+        issues.push({ code: 'custom', input: variant, message: array[0], path: ['variants', index, array[1]] });
+      }
+    });
+
     const productAttributeIds = (value.attributesId ?? []).map(({ attributeId }) => attributeId);
     const uniqueProductAttributeIds = new Set(productAttributeIds);
 
@@ -113,8 +169,6 @@ export const createProductSchema = baseProductSchema
 
 export const editProductSchema = baseProductSchema
   .extend({
-    // isActive: z.boolean().optional(),
-
     variants: z
       .array(
         productVariantSchema.extend({
@@ -126,6 +180,13 @@ export const editProductSchema = baseProductSchema
   })
   .partial()
   .check((ctx) => {
+    ctx.value.variants?.forEach((variant, index) => {
+      const array = getVariantOfferError(variant);
+      if (array) {
+        ctx.issues.push({ code: 'custom', input: variant, message: array[0], path: ['variants', index, array[1]] });
+      }
+    });
+
     const productAttributeIds = ctx.value.attributesId?.map((attribute) => attribute.attributeId) ?? [];
 
     if (new Set(productAttributeIds).size !== productAttributeIds.length) {

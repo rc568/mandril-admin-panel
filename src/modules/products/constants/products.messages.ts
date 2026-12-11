@@ -10,6 +10,11 @@ export const messages = {
     ALL_VARIANT_ATTRIBUTES_REQUIRED: 'Completa un valor para cada atributo seleccionado en todas las variantes.',
     DUPLICATE_VARIANT_COMBINATION: 'No puedes crear dos variantes con la misma combinación de atributos.',
     INCONSISTENT_VARIANT_ATTRIBUTES: 'Los atributos de la variante no son consistentes o están duplicados.',
-    DUPLICATE_VARIANTS: 'Existen variantes duplicadas en la petición.'
+    DUPLICATE_VARIANTS: 'Existen variantes duplicadas en la petición.',
+    INCOMPLETE_PRICE_OFFER: 'Completa el precio de oferta.',
+    INCOMPLETE_START_DATE_OFFER: 'Completa la fecha de inicio de la oferta.',
+    INCOMPLETE_END_DATE_OFFER: 'Completa la fecha de fin de la oferta.',
+    INVALID_OFFER_PRICE: 'El precio de oferta debe ser menor que el precio de venta.',
+    INVALID_OFFER_DATES: 'La fecha de fin de la oferta debe ser posterior a la fecha de inicio.'
   }
 } as const;
