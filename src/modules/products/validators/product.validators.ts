@@ -46,7 +46,7 @@ const getVariantOfferError = ({
 
   if (offerPrice >= price) return [messages.VALIDATION.INVALID_OFFER_PRICE, 'offerPrice'];
   if (new Date(offerEndsAt).getTime() <= new Date(offerStartsAt).getTime()) {
-    return [messages.VALIDATION.INVALID_OFFER_DATES, 'ooferStartsAt'];
+    return [messages.VALIDATION.INVALID_OFFER_DATES, 'offerStartsAt'];
   }
 };
 
