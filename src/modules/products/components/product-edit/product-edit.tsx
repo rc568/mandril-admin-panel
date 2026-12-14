@@ -30,7 +30,8 @@ export const ProductEdit = ({ productForm, productUI }: Props) => {
   const productVariants = productUI.productVariant.map((v) => ({
     variantId: v.id,
     code: v.code,
-    availableQuantity: v.availableQuantity
+    availableQuantity: v.availableQuantity,
+    variantAttributes: v.variantAttributes
   }));
 
   const { form, isPending, onSubmit } = useProductEditSubmit({

@@ -47,7 +47,7 @@ interface Image {
   isPrimary: boolean;
 }
 
-interface VariantAttribute {
+export interface VariantAttribute {
   value: string;
   valueId: number;
   attribute: string;
