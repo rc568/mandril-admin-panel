@@ -1,4 +1,5 @@
-import { InputField } from '@/components/common/form';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -10,21 +11,22 @@ interface Props {
 export const ProductVariantInventorySection = ({ availableQuantity, action, description }: Props) => {
   return (
     <section className="space-y-2">
-      <div className="space-y-2">
-        <h3 className="text-base font-medium text-foreground">Inventario</h3>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-
-      <div className="flex items-end justify-between">
-        <InputField
-          label="Stock disponible"
-          type="number"
-          value={availableQuantity}
-          readOnly
-          className="text-muted-foreground shadow-none hover:shadow-none focus-visible:border-input focus-visible:ring-0"
-        />
+      <Label asChild className="text-sm font-medium text-foreground">
+        <span>Stock disponible</span>
+      </Label>
+      <div className="flex items-center justify-start gap-2">
+        <div className="flex-1">
+          <Input
+            type="number"
+            value={availableQuantity}
+            readOnly
+            className="text-muted-foreground"
+            endAdornment="und"
+          />
+        </div>
         {action}
       </div>
+      <p className="text-xs text-muted-foreground">{description}</p>
     </section>
   );
 };
