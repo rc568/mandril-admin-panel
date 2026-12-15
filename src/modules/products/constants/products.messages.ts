@@ -1,6 +1,8 @@
 export const messages = {
   PRODUCT_CREATED: 'Producto creado exitosamente.',
   PRODUCT_UPDATED: 'Producto actualizado exitosamente.',
+  VARIANT_IMAGE_UPLOADED: 'Imagen de la variante subida exitosamente.',
+  VARIANT_IMAGES_ORGANIZED: 'Imágenes de la variante actualizadas exitosamente.',
   PRODUCT_NOT_MODIFIED: 'No se han realizado modificaciones en el producto.',
   VALIDATION: {
     SLUG_FORMAT: 'El slug solo puede contener letras minúsculas, números y guiones.',

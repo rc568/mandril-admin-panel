@@ -8,7 +8,10 @@ import type {
   GetProductsApiResponse,
   GetProductsQueryParams,
   GetSearchProductVariantsApiResponse,
-  GetSearchProductVariantsQueryParams
+  GetSearchProductVariantsQueryParams,
+  OrganizeVariantImagesPayload,
+  OrganizeVariantImagesResponse,
+  UploadVariantImageResponse
 } from '../interfaces/api';
 
 export const getProducts = async (params: GetProductsQueryParams) => {
@@ -39,5 +42,27 @@ export const createProduct = async (body: CreateProductPayload) => {
 
 export const editProduct = async (id: string, body: EditProductPayload) => {
   const response = await baseApi.patch<EditProductResponse>(`/products/${id}`, body);
+  return response.data;
+};
+
+export const uploadProductVariantImage = async (productId: number, variantId: number, file: File) => {
+  const formData = new FormData();
+  formData.append('image', file);
+  const response = await baseApi.post<UploadVariantImageResponse>(
+    `/products/${productId}/variants/${variantId}/images`,
+    formData
+  );
+  return response.data;
+};
+
+export const organizeProductVariantImages = async (
+  productId: number,
+  variantId: number,
+  payload: OrganizeVariantImagesPayload
+) => {
+  const response = await baseApi.patch<OrganizeVariantImagesResponse>(
+    `/products/${productId}/variants/${variantId}/images`,
+    payload
+  );
   return response.data;
 };
