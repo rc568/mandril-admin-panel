@@ -9,6 +9,7 @@ interface Props {
   variantsField: { id: string; variantId?: number }[];
   onAppend: () => void;
   onRemove: (id: number) => void;
+  productId?: number;
   productVariants?: ProductVariantSummary[];
   VariantCard: React.ComponentType<{
     id: string;
@@ -23,6 +24,7 @@ export const ProductVariantsSectionUI = ({
   variantsField,
   onAppend,
   onRemove,
+  productId,
   productVariants,
   VariantCard
 }: Props) => {
@@ -86,6 +88,7 @@ export const ProductVariantsSectionUI = ({
               <VariantCard id={variant.id} index={index} variantId={variant.variantId} onDelete={onRemove} />
               <ProductVariantImagesPanel
                 images={variantMatch?.images ?? []}
+                productId={productId}
                 variantId={variant.variantId}
                 variantCode={variantMatch?.code}
                 variantIndex={index}
