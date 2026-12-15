@@ -1,8 +1,20 @@
 import { useApiMutation } from '@/hooks/common/useApiMutation';
 import { queryClient } from '@/lib/tanstack-query/query-client';
-import { createProductAction, editProductAction } from '@/modules/products/actions';
+import {
+  createProductAction,
+  editProductAction,
+  organizeProductVariantImagesAction,
+  uploadProductVariantImageAction
+} from '@/modules/products/actions';
 import { messages } from '@/modules/products/constants/products.messages';
-import type { CreateProductPayload, EditProductPayload } from '@/modules/products/interfaces/api';
+import type {
+  CreateProductPayload,
+  EditProductPayload,
+  OrganizeVariantImagesRequest,
+  OrganizeVariantImagesResponse,
+  UploadVariantImageRequest,
+  UploadVariantImageResponse
+} from '@/modules/products/interfaces/api';
 import type { ProductMapped } from '@/modules/products/interfaces/ui';
 import { productKeys } from './products.keys';
 
@@ -19,8 +31,22 @@ export const useProductMutation = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.lists() })
   });
 
+  const uploadVariantImage = useApiMutation<UploadVariantImageResponse, UploadVariantImageRequest>({
+    mutationFn: uploadProductVariantImageAction,
+    successMessage: messages.VARIANT_IMAGE_UPLOADED,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.details() })
+  });
+
+  const organizeVariantImages = useApiMutation<OrganizeVariantImagesResponse, OrganizeVariantImagesRequest>({
+    mutationFn: organizeProductVariantImagesAction,
+    successMessage: messages.VARIANT_IMAGES_ORGANIZED,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.details() })
+  });
+
   return {
     createProduct,
-    editMutation
+    editMutation,
+    uploadVariantImage,
+    organizeVariantImages
   };
 };
