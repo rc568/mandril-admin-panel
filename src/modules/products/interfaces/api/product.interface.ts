@@ -40,7 +40,7 @@ export interface ProductVariant {
   variantAttributes: VariantAttribute[];
 }
 
-interface Image {
+export interface Image {
   id: string;
   imageUrl: string;
   position: number;

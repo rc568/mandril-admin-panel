@@ -31,7 +31,8 @@ export const ProductEdit = ({ productForm, productUI }: Props) => {
     variantId: v.id,
     code: v.code,
     availableQuantity: v.availableQuantity,
-    variantAttributes: v.variantAttributes
+    variantAttributes: v.variantAttributes,
+    images: v.images
   }));
 
   const { form, isPending, onSubmit } = useProductEditSubmit({
