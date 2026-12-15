@@ -3,6 +3,9 @@ export const messages = {
   PRODUCT_UPDATED: 'Producto actualizado exitosamente.',
   VARIANT_IMAGE_UPLOADED: 'Imagen de la variante subida exitosamente.',
   VARIANT_IMAGES_ORGANIZED: 'Imágenes de la variante actualizadas exitosamente.',
+  VARIANT_IMAGE_INVALID_FORMAT: 'Formato no válido. Selecciona una imagen JPEG, PNG o WebP.',
+  VARIANT_IMAGE_TOO_LARGE: 'La imagen supera el tamaño máximo permitido de 5 MB.',
+  VARIANT_IMAGE_LIMIT_REACHED: 'Esta variante ya alcanzó el máximo de imágenes permitido.',
   PRODUCT_NOT_MODIFIED: 'No se han realizado modificaciones en el producto.',
   VALIDATION: {
     SLUG_FORMAT: 'El slug solo puede contener letras minúsculas, números y guiones.',

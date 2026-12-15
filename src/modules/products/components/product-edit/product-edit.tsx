@@ -45,7 +45,7 @@ export const ProductEdit = ({ productForm, productUI }: Props) => {
 
   return (
     <FormProvider {...form}>
-      <ProductEditProvider productVariants={productVariants}>
+      <ProductEditProvider productId={productUI.id} productVariants={productVariants}>
         <form onSubmit={onSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.5fr] gap-6 my-6">
             <ProductEditGeneralInfo attributes={attributes ?? []} onAdd={() => setIsAttributesModalOpen(true)} />

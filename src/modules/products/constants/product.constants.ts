@@ -8,3 +8,10 @@ export const PRODUCT_ORDER_BY_ENTRIES = Object.entries(PRODUCT_ORDER_BY_OPTIONS)
   key,
   value
 }));
+
+export const PRODUCT_IMAGE_LIMITS = {
+  maxFileSize: 5 * 1024 * 1024,
+  maxImages: 10,
+  acceptedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  acceptedFormatsLabel: 'JPEG, PNG o WebP'
+} as const;

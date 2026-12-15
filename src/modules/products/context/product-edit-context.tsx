@@ -10,6 +10,9 @@ export interface ProductVariantSummary {
   images: Image[];
 }
 
-type ProductEditContextProps = ReturnType<typeof useProductEditForm> & { productVariants: ProductVariantSummary[] };
+type ProductEditContextProps = ReturnType<typeof useProductEditForm> & {
+  productId: number;
+  productVariants: ProductVariantSummary[];
+};
 
 export const ProductEditContext = createContext<ProductEditContextProps | null>(null);
