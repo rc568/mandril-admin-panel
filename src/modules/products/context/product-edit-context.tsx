@@ -1,12 +1,13 @@
 import { createContext } from 'react';
 import { useProductEditForm } from '../hooks/use-product-edit-form';
-import type { VariantAttribute } from '../interfaces/api';
+import type { Image, VariantAttribute } from '../interfaces/api';
 
 export interface ProductVariantSummary {
   variantId: number;
   code: string;
   availableQuantity: number;
   variantAttributes: VariantAttribute[];
+  images: Image[];
 }
 
 type ProductEditContextProps = ReturnType<typeof useProductEditForm> & { productVariants: ProductVariantSummary[] };

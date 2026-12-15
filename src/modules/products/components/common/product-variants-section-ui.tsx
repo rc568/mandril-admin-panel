@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus } from 'lucide-react';
 import type { ProductVariantSummary } from '../../context/product-edit-context';
+import { ProductVariantImagesPanel } from '../product-images/product-variant-images-panel';
 
 interface Props {
   attributesSelectedCount: number;
@@ -72,21 +73,26 @@ export const ProductVariantsSectionUI = ({
           })}
         </TabsList>
 
-        {variantsField.map((variant, index) => (
-          <TabsContent
-            value={variant.variantId?.toString() ?? index.toString()}
-            forceMount
-            className="data-[state=inactive]:hidden"
-          >
-            <VariantCard
+        {variantsField.map((variant, index) => {
+          const variantMatch = productVariants?.find((pv) => pv.variantId === variant.variantId);
+
+          return (
+            <TabsContent
               key={variant.id}
-              id={variant.id}
-              index={index}
-              variantId={variant.variantId}
-              onDelete={onRemove}
-            />
-          </TabsContent>
-        ))}
+              value={variant.variantId?.toString() ?? index.toString()}
+              forceMount
+              className="space-y-6 data-[state=inactive]:hidden"
+            >
+              <VariantCard id={variant.id} index={index} variantId={variant.variantId} onDelete={onRemove} />
+              <ProductVariantImagesPanel
+                images={variantMatch?.images ?? []}
+                variantId={variant.variantId}
+                variantCode={variantMatch?.code}
+                variantIndex={index}
+              />
+            </TabsContent>
+          );
+        })}
       </Tabs>
     </div>
   );
