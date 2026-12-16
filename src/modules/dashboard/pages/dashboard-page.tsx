@@ -5,9 +5,11 @@ import { formatCurrency, formatPercentage } from '@/lib/currency';
 import { useDashboardStats } from '@/hooks/query/dashboard/useDashboardStats';
 import type { StatsPeriod } from '../interfaces/dashboard-stats.interface';
 import { useState } from 'react';
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const numberValue = (value: number | string | undefined) => Number(value ?? 0);
 const currentYear = new Date().getFullYear();
+const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
 const StatCard = ({ title, value, caption }: { title: string; value: string; caption?: string }) => (
   <Card>
@@ -21,28 +23,47 @@ const DashboardError = ({ message }: { message: string }) => <p className="py-8 
 export const DashboardPage = () => {
   const [periodOption, setPeriodOption] = useState('monthly');
   const [year, setYear] = useState(currentYear);
-  const period: StatsPeriod = periodOption === 'historical' ? { view: 'historical' } : periodOption === 'annual' ? { view: 'annual', year } : { view: 'monthly', year, month: new Date().getMonth() + 1 };
-  const { inventory, sales, ranking, coldProducts } = useDashboardStats(period);
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const period: StatsPeriod = periodOption === 'historical' ? { view: 'historical' } : periodOption === 'annual' ? { view: 'annual', year } : { view: 'monthly', year, month };
+  const comparisonPeriod: StatsPeriod | undefined = periodOption === 'annual' && year > 2020
+    ? { view: 'annual', year: year - 1 }
+    : periodOption === 'monthly' && year > 2020
+      ? { view: 'monthly', year: year - 1, month }
+      : undefined;
+  const { inventory, sales, salesComparison, ranking, coldProducts } = useDashboardStats(period, comparisonPeriod);
   const inventoryData = inventory.data?.inventory;
   const summary = sales.data?.summary;
   const evolution = sales.data?.evolutionChart.data ?? [];
   const channels = sales.data?.distributionChart.data ?? [];
-  const maxRevenue = Math.max(1, ...channels.map((channel) => numberValue(channel.totalRevenue)));
-  const lineValues = evolution.map((point) => numberValue(point.totalRevenue));
-  const maxLineValue = Math.max(1, ...lineValues);
-  const linePoints = lineValues.map((value, index) => `${evolution.length < 2 ? 50 : 24 + (index / (evolution.length - 1)) * 452},${176 - (value / maxLineValue) * 150}`).join(' ');
+  const comparisonEvolution = salesComparison.data?.evolutionChart.data ?? [];
+  const chartData = evolution.map((point) => {
+    const date = new Date(point.period);
+    const key = periodOption === 'annual' ? date.getMonth() : periodOption === 'monthly' ? date.getDate() : date.toISOString().slice(0, 10);
+    const previous = comparisonEvolution.find((item) => {
+      const previousDate = new Date(item.period);
+      return (periodOption === 'annual' ? previousDate.getMonth() : previousDate.getDate()) === key;
+    });
+    return {
+      label: periodOption === 'annual' ? months[date.getMonth()] : periodOption === 'monthly' ? String(date.getDate()) : date.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }),
+      current: numberValue(point.totalRevenue),
+      previous: previous ? numberValue(previous.totalRevenue) : null
+    };
+  });
 
   return (
     <main className="space-y-6 p-4 md:p-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div><h1 className="text-2xl font-bold">Dashboard</h1><p className="text-sm text-muted-foreground">Resumen de ventas e inventario</p></div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={periodOption} onValueChange={setPeriodOption}>
             <SelectTrigger aria-label="Período de estadísticas"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="monthly">Mes actual</SelectItem><SelectItem value="annual">Año actual</SelectItem><SelectItem value="historical">Histórico</SelectItem></SelectContent>
+            <SelectContent><SelectItem value="monthly">Mensual</SelectItem><SelectItem value="annual">Anual</SelectItem><SelectItem value="historical">Histórico</SelectItem></SelectContent>
           </Select>
           {periodOption !== 'historical' && <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
-            <SelectTrigger aria-label="Año"><SelectValue /></SelectTrigger><SelectContent>{Array.from({ length: 5 }, (_, index) => currentYear - index).map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}</SelectContent>
+            <SelectTrigger aria-label="Año"><SelectValue /></SelectTrigger><SelectContent>{Array.from({ length: currentYear - 2019 }, (_, index) => currentYear - index).map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}</SelectContent>
+          </Select>}
+          {periodOption === 'monthly' && <Select value={String(month)} onValueChange={(value) => setMonth(Number(value))}>
+            <SelectTrigger aria-label="Mes"><SelectValue /></SelectTrigger><SelectContent>{months.map((label, index) => <SelectItem key={label} value={String(index + 1)}>{label}</SelectItem>)}</SelectContent>
           </Select>}
         </div>
       </header>
@@ -60,18 +81,23 @@ export const DashboardPage = () => {
 
       <section className="grid gap-4 xl:grid-cols-2">
         <Card><CardHeader><CardTitle>Evolución de ingresos</CardTitle></CardHeader><CardContent>
-          {sales.isLoading ? <p className="py-16 text-center text-sm text-muted-foreground">Cargando evolución…</p> : sales.isError ? <DashboardError message="No se pudo cargar la evolución." /> : evolution.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">No hay datos para este período.</p> : <div className="h-56 w-full">
-            <svg viewBox="0 0 500 200" className="h-full w-full overflow-visible" role="img" aria-label="Gráfico de línea de ingresos netos por período" preserveAspectRatio="none">
-              {[0, 1, 2, 3].map((line) => <line key={line} x1="24" x2="476" y1={26 + line * 50} y2={26 + line * 50} stroke="currentColor" className="text-border" strokeDasharray="3 4" />)}
-              {lineValues.length > 1 && <polyline points={linePoints} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />}
-              {lineValues.map((value, index) => { const x = evolution.length < 2 ? 250 : 24 + (index / (evolution.length - 1)) * 452; const y = 176 - (value / maxLineValue) * 150; return <circle key={evolution[index].period} cx={x} cy={y} r="3" fill="var(--primary)"><title>{new Date(evolution[index].period).toLocaleDateString('es-PE')}: {formatCurrency(value)}</title></circle>; })}
-            </svg>
-            <div className="flex justify-between text-xs text-muted-foreground"><span>{evolution[0]?.period ? new Date(evolution[0].period).toLocaleDateString('es-PE') : ''}</span><span>{evolution.at(-1)?.period ? new Date(evolution.at(-1)!.period).toLocaleDateString('es-PE') : ''}</span></div>
+          {sales.isLoading ? <p className="py-16 text-center text-sm text-muted-foreground">Cargando evolución…</p> : sales.isError ? <DashboardError message="No se pudo cargar la evolución." /> : evolution.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">No hay datos para este período.</p> : <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} tickFormatter={(value: number) => formatCurrency(value)} width={88} />
+                <Tooltip formatter={(value) => formatCurrency(Number(value ?? 0))} />
+                <Legend />
+                <Line type="monotone" dataKey="current" name={`${periodOption === 'historical' ? 'Histórico' : year} · ingresos`} stroke="var(--primary)" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                {comparisonPeriod && <Line type="monotone" dataKey="previous" name={`${year - 1} · ingresos`} stroke="var(--muted-foreground)" strokeDasharray="5 4" strokeWidth={2} dot={false} connectNulls={false} />}
+              </LineChart>
+            </ResponsiveContainer>
           </div>}
         </CardContent></Card>
 
         <Card><CardHeader><CardTitle>Ingresos por canal</CardTitle></CardHeader><CardContent>
-          {sales.isLoading ? <p className="py-16 text-center text-sm text-muted-foreground">Cargando canales…</p> : sales.isError ? <DashboardError message="No se pudieron cargar los canales." /> : channels.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">No hay canales para este período.</p> : <div className="space-y-4">{channels.map((channel) => <div key={channel.label} className="grid grid-cols-[minmax(5rem,8rem)_1fr_auto] items-center gap-3 text-sm"><span className="truncate" title={channel.label}>{channel.label}</span><div className="h-3 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, numberValue(channel.totalRevenue) / maxRevenue * 100)}%` }} /></div><span className="text-right font-medium">{formatCurrency(numberValue(channel.totalRevenue))}</span></div>)}</div>}
+          {sales.isLoading ? <p className="py-16 text-center text-sm text-muted-foreground">Cargando canales…</p> : sales.isError ? <DashboardError message="No se pudieron cargar los canales." /> : channels.length === 0 ? <p className="py-16 text-center text-sm text-muted-foreground">No hay canales para este período.</p> : <div className="h-64 w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={channels} layout="vertical" margin={{ top: 4, right: 20, left: 12, bottom: 4 }}><CartesianGrid strokeDasharray="3 3" className="stroke-border" horizontal={false} /><XAxis type="number" tick={{ fontSize: 12 }} tickFormatter={(value: number) => formatCurrency(value)} /><YAxis type="category" dataKey="label" width={100} tick={{ fontSize: 12 }} /><Tooltip formatter={(value) => formatCurrency(Number(value ?? 0))} /><Bar dataKey="totalRevenue" name="Ingresos netos" fill="var(--primary)" radius={[0, 4, 4, 0]} /></BarChart></ResponsiveContainer></div>}
         </CardContent></Card>
       </section>
 
