@@ -42,7 +42,8 @@ export const useProductVariantImages = ({ images, productId, variantId }: Props)
     .map((imageId) => imageById.get(imageId))
     .filter((image) => image !== undefined);
 
-  const isMutationPending = uploadVariantImage.isPending || organizeVariantImages.isPending || deleteVariantImage.isPending;
+  const isMutationPending =
+    uploadVariantImage.isPending || organizeVariantImages.isPending || deleteVariantImage.isPending;
   const canDeleteImages = canManageImages && !hasUnsavedChanges;
 
   const getUploadHelpText = () => {

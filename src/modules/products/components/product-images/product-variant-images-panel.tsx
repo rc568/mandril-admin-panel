@@ -143,7 +143,9 @@ export const ProductVariantImagesPanel = ({ images, productId, variantId, varian
           <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center">
             <ImageIcon className="size-8 text-muted-foreground/50" aria-hidden="true" />
             <p className="text-sm font-medium">{getEmptyStateMessage(productId, variantId)}</p>
-            <p className="text-xs text-muted-foreground">Las imágenes se administran por separado para cada variante.</p>
+            <p className="text-xs text-muted-foreground">
+              Las imágenes se administran por separado para cada variante.
+            </p>
           </div>
         )}
       </CardContent>

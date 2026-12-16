@@ -1,11 +1,11 @@
-import { FormErrorMessage } from '@/components/common/form-error-message';
-import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
 import { BaseBadge } from '@/components/common/base-badge';
+import { FormErrorMessage } from '@/components/common/form-error-message';
+import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
+import { SearchBarDebounce } from '@/components/common/search-bar-debounce';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useSearchProductVariants } from '@/hooks/query/product/useSeachProductVariants';
-import { ProductVariantSearchResults } from '@/components/common/product-variant-search-results';
 import { formatCurrency } from '@/lib/currency';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -59,9 +59,7 @@ export const UpdateOrderProducts = ({ products, addProduct, deleteProduct, contr
             variants={variants?.products ?? []}
             isLoading={isLoading}
             isError={isError}
-            isDisabled={(variant) =>
-              selectedVariantIds.includes(variant.variantId) || variant.availableQuantity < 1
-            }
+            isDisabled={(variant) => selectedVariantIds.includes(variant.variantId) || variant.availableQuantity < 1}
             getActionLabel={(variant) =>
               selectedVariantIds.includes(variant.variantId)
                 ? 'Ya está en la orden'

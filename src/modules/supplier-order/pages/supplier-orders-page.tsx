@@ -29,11 +29,7 @@ export const SupplierOrdersPage = () => {
         </Button>
       </section>
 
-      <SupplierOrderListFilters
-        filters={filters}
-        suppliers={suppliersData?.suppliers ?? []}
-        setFilter={setFilter}
-      />
+      <SupplierOrderListFilters filters={filters} suppliers={suppliersData?.suppliers ?? []} setFilter={setFilter} />
 
       {isError ? (
         <div className="rounded-lg border p-8 text-center">
@@ -49,12 +45,7 @@ export const SupplierOrdersPage = () => {
           No se encontraron órdenes de compra.
         </div>
       ) : (
-        <SupplierOrderListSection
-          data={data}
-          page={page}
-          setFilter={setFilter}
-          onSelectOrder={setSelectedOrder}
-        />
+        <SupplierOrderListSection data={data} page={page} setFilter={setFilter} onSelectOrder={setSelectedOrder} />
       )}
 
       <SupplierOrderDetailsSheet
