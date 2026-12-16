@@ -27,6 +27,7 @@ export const ProductVariantImagesPanel = ({ images, productId, variantId, varian
   const variantLabel = variantCode ?? `Variante ${variantIndex + 1}`;
   const {
     canManageImages,
+    canDeleteImages,
     displayedImages,
     displayedPrimaryImageId,
     hasReachedImageLimit,
@@ -34,12 +35,14 @@ export const ProductVariantImagesPanel = ({ images, productId, variantId, varian
     isMutationPending,
     isUploading,
     isSaving,
+    isDeleting,
     uploadHelpText,
     moveImage,
     setPrimaryImage,
     uploadImage,
     saveChanges,
-    discardChanges
+    discardChanges,
+    removeImage
   } = useProductVariantImages({ images, productId, variantId });
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -106,9 +109,12 @@ export const ProductVariantImagesPanel = ({ images, productId, variantId, varian
                   imageCount={displayedImages.length}
                   isPrimary={image.id === displayedPrimaryImageId}
                   canManage={canManageImages}
+                  canDelete={canDeleteImages}
                   isPending={isMutationPending}
+                  isDeleting={isDeleting}
                   onMove={moveImage}
                   onMakePrimary={setPrimaryImage}
+                  onDelete={removeImage}
                 />
               ))}
             </div>

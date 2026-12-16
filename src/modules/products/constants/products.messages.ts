@@ -2,6 +2,7 @@ export const messages = {
   PRODUCT_CREATED: 'Producto creado exitosamente.',
   PRODUCT_UPDATED: 'Producto actualizado exitosamente.',
   VARIANT_IMAGE_UPLOADED: 'Imagen de la variante subida exitosamente.',
+  VARIANT_IMAGE_DELETED: 'Imagen de la variante eliminada exitosamente.',
   VARIANT_IMAGES_ORGANIZED: 'Imágenes de la variante actualizadas exitosamente.',
   VARIANT_IMAGE_INVALID_FORMAT: 'Formato no válido. Selecciona una imagen JPEG, PNG o WebP.',
   VARIANT_IMAGE_TOO_LARGE: 'La imagen supera el tamaño máximo permitido de 5 MB.',

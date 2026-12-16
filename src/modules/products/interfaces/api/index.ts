@@ -1,4 +1,5 @@
 export * from './create-product.interface';
+export * from './delete-variant-image.interface';
 export * from './edit-product.interface';
 export * from './get-product.interface';
 export * from './get-products.interface';

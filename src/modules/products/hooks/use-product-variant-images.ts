@@ -1,4 +1,6 @@
 import { useProductMutation } from '@/hooks/query';
+import { productKeys } from '@/hooks/query/product/products.keys';
+import { queryClient } from '@/lib/tanstack-query/query-client';
 import { notifyToast } from '@/lib/toast/toast-adapter';
 import { useState } from 'react';
 import { PRODUCT_IMAGE_LIMITS } from '../constants/product.constants';
@@ -14,7 +16,7 @@ interface Props {
 export const useProductVariantImages = ({ images, productId, variantId }: Props) => {
   const [draftImageIds, setDraftImageIds] = useState<string[] | null>(null);
   const [draftPrimaryImageId, setDraftPrimaryImageId] = useState<string | null>(null);
-  const { uploadVariantImage, organizeVariantImages } = useProductMutation();
+  const { uploadVariantImage, organizeVariantImages, deleteVariantImage } = useProductMutation();
 
   const canManageImages = productId !== undefined && variantId !== undefined;
   const hasReachedImageLimit = images.length >= PRODUCT_IMAGE_LIMITS.maxImages;
@@ -40,7 +42,8 @@ export const useProductVariantImages = ({ images, productId, variantId }: Props)
     .map((imageId) => imageById.get(imageId))
     .filter((image) => image !== undefined);
 
-  const isMutationPending = uploadVariantImage.isPending || organizeVariantImages.isPending;
+  const isMutationPending = uploadVariantImage.isPending || organizeVariantImages.isPending || deleteVariantImage.isPending;
+  const canDeleteImages = canManageImages && !hasUnsavedChanges;
 
   const getUploadHelpText = () => {
     if (hasReachedImageLimit) return messages.VARIANT_IMAGE_LIMIT_REACHED;
@@ -107,6 +110,23 @@ export const useProductVariantImages = ({ images, productId, variantId }: Props)
     );
   };
 
+  const removeImage = async (imageId: string) => {
+    if (
+      !canDeleteImages ||
+      productId === undefined ||
+      variantId === undefined ||
+      isMutationPending ||
+      !serverImageIds.includes(imageId)
+    ) {
+      return;
+    }
+
+    await deleteVariantImage.mutateAsync(
+      { productId, variantId, imageId },
+      { onError: () => queryClient.invalidateQueries({ queryKey: productKeys.details() }) }
+    );
+  };
+
   const discardChanges = () => {
     setDraftImageIds(null);
     setDraftPrimaryImageId(null);
@@ -114,6 +134,7 @@ export const useProductVariantImages = ({ images, productId, variantId }: Props)
 
   return {
     canManageImages,
+    canDeleteImages,
     displayedImages,
     displayedPrimaryImageId,
     hasReachedImageLimit,
@@ -121,11 +142,13 @@ export const useProductVariantImages = ({ images, productId, variantId }: Props)
     isMutationPending,
     isUploading: uploadVariantImage.isPending,
     isSaving: organizeVariantImages.isPending,
+    isDeleting: deleteVariantImage.isPending,
     uploadHelpText: getUploadHelpText(),
     moveImage,
     setPrimaryImage,
     uploadImage,
     saveChanges,
-    discardChanges
+    discardChanges,
+    removeImage
   };
 };
