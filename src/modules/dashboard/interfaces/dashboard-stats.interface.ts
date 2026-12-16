@@ -34,6 +34,11 @@ export interface SalesChannelStat {
 }
 
 export interface SalesSummaryResponse {
+  _metadata: {
+    view: StatsPeriod['view'];
+    range: { start: string; end: string };
+    daysDifference?: number;
+  };
   summary: SalesSummary;
   distributionChart: { key: string; data: SalesChannelStat[] };
   evolutionChart: { unit: string; data: SalesEvolutionPoint[] };

@@ -1,13 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useDashboardStats } from '@/hooks/query/dashboard/useDashboardStats';
 import { formatCurrency, formatPercentage } from '@/lib/currency';
+import { formatShortDate } from '@/lib/date-utils';
+import { SALES_CHANNEL_CONFIG } from '@/modules/orders/constants/order.constants';
 import { useState } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   Line,
   LineChart,
@@ -35,16 +39,42 @@ const months = [
   'Diciembre'
 ];
 
-const StatCard = ({ title, value, caption }: { title: string; value: string; caption?: string }) => (
+const StatCard = ({
+  title,
+  value,
+  caption,
+  period
+}: {
+  title: string;
+  value: string;
+  caption?: string;
+  period?: string;
+}) => (
   <Card>
     <CardHeader className="pb-2">
-      <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        {period && (
+          <Badge variant="secondary" className="font-normal text-muted-foreground">
+            {period}
+          </Badge>
+        )}
+      </div>
     </CardHeader>
     <CardContent>
       <p className="text-2xl font-bold">{value}</p>
       {caption && <p className="mt-1 text-xs text-muted-foreground">{caption}</p>}
     </CardContent>
   </Card>
+);
+
+const PeriodCardTitle = ({ title, period }: { title: string; period: string }) => (
+  <div className="flex flex-wrap items-center justify-between gap-2">
+    <CardTitle>{title}</CardTitle>
+    <Badge variant="secondary" className="font-normal text-muted-foreground">
+      {period}
+    </Badge>
+  </div>
 );
 
 const DashboardError = ({ message }: { message: string }) => (
@@ -73,6 +103,15 @@ export const DashboardPage = () => {
   const evolution = sales.data?.evolutionChart.data ?? [];
   const channels = sales.data?.distributionChart.data ?? [];
   const comparisonEvolution = salesComparison.data?.evolutionChart.data ?? [];
+  const selectedPeriodLabel =
+    periodOption === 'historical'
+      ? 'Histórico'
+      : periodOption === 'annual'
+        ? `Año ${year}`
+        : `${months[month - 1]} ${year}`;
+  const salesPeriodLabel = sales.data?._metadata.range
+    ? `${formatShortDate(sales.data._metadata.range.start)} – ${formatShortDate(sales.data._metadata.range.end)}`
+    : selectedPeriodLabel;
   const chartData = evolution.map((point) => {
     const date = new Date(point.period);
     const key =
@@ -156,14 +195,28 @@ export const DashboardPage = () => {
               title="Ingresos netos"
               value={summary ? formatCurrency(numberValue(summary.totalRevenue)) : '—'}
               caption="Retornos descontados"
+              period={salesPeriodLabel}
             />
-            <StatCard title="Utilidad neta" value={summary ? formatCurrency(numberValue(summary.totalProfit)) : '—'} />
-            <StatCard title="Margen" value={summary ? formatPercentage(numberValue(summary.profitMargin)) : '—'} />
-            <StatCard title="Costo" value={summary ? formatCurrency(numberValue(summary.totalCost)) : '—'} />
+            <StatCard
+              title="Utilidad neta"
+              value={summary ? formatCurrency(numberValue(summary.totalProfit)) : '—'}
+              period={salesPeriodLabel}
+            />
+            <StatCard
+              title="Margen"
+              value={summary ? formatPercentage(numberValue(summary.profitMargin)) : '—'}
+              period={salesPeriodLabel}
+            />
+            <StatCard
+              title="Costo"
+              value={summary ? formatCurrency(numberValue(summary.totalCost)) : '—'}
+              period={salesPeriodLabel}
+            />
             <StatCard
               title="Operaciones completadas"
               value={summary ? numberValue(summary.ordersCount).toLocaleString('es-PE') : '—'}
               caption="Incluye órdenes de retorno"
+              period={salesPeriodLabel}
             />
           </div>
         )}
@@ -172,7 +225,7 @@ export const DashboardPage = () => {
       <section className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Evolución de ingresos</CardTitle>
+            <PeriodCardTitle title="Evolución de ingresos" period={salesPeriodLabel} />
           </CardHeader>
           <CardContent>
             {sales.isLoading ? (
@@ -198,7 +251,7 @@ export const DashboardPage = () => {
                       type="monotone"
                       dataKey="current"
                       name={`${periodOption === 'historical' ? 'Histórico' : year} · ingresos`}
-                      stroke="var(--primary)"
+                      stroke="var(--chart-1)"
                       strokeWidth={2.5}
                       dot={false}
                       activeDot={{ r: 5 }}
@@ -208,7 +261,7 @@ export const DashboardPage = () => {
                         type="monotone"
                         dataKey="previous"
                         name={`${year - 1} · ingresos`}
-                        stroke="var(--muted-foreground)"
+                        stroke="var(--chart-2)"
                         strokeDasharray="5 4"
                         strokeWidth={2}
                         dot={false}
@@ -224,7 +277,7 @@ export const DashboardPage = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Ingresos por canal</CardTitle>
+            <PeriodCardTitle title="Ingresos por canal" period={salesPeriodLabel} />
           </CardHeader>
           <CardContent>
             {sales.isLoading ? (
@@ -245,7 +298,14 @@ export const DashboardPage = () => {
                     />
                     <YAxis type="category" dataKey="label" width={100} tick={{ fontSize: 12 }} />
                     <Tooltip formatter={(value) => formatCurrency(Number(value ?? 0))} />
-                    <Bar dataKey="totalRevenue" name="Ingresos netos" fill="var(--primary)" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="totalRevenue" name="Ingresos netos" radius={[0, 4, 4, 0]}>
+                      {channels.map((channel, index) => (
+                        <Cell
+                          key={channel.label}
+                          fill={SALES_CHANNEL_CONFIG[channel.label]?.chartColor ?? `var(--chart-${(index % 5) + 1})`}
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -283,7 +343,7 @@ export const DashboardPage = () => {
       <section className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Productos más vendidos</CardTitle>
+            <PeriodCardTitle title="Productos más vendidos" period={selectedPeriodLabel} />
           </CardHeader>
           <CardContent>
             {ranking.isError ? (

@@ -39,13 +39,13 @@ export const RETURN_CONDITION_CONFIG = {
 
 export const RETURN_CONDITION_KEYS = Object.keys(RETURN_CONDITION_CONFIG) as ReturnCondition[];
 
-export const SALES_CHANNEL_CONFIG: Record<string, { className: string }> = {
-  WhatsApp: { className: 'bg-green-100 text-green-800' },
-  'Falabella.com': { className: 'bg-green-800 text-green-100' },
-  Agora: { className: 'bg-blue-100 text-blue-800' },
-  'Mercado Libre': { className: 'bg-amber-100 text-amber-800' },
-  Ripley: { className: 'bg-purple-100 text-purple-800' },
-  Linio: { className: 'bg-orange-500 text-orange-100' }
+export const SALES_CHANNEL_CONFIG: Record<string, { className: string; chartColor: string }> = {
+  WhatsApp: { className: 'bg-green-100 text-green-800', chartColor: '#16a34a' },
+  'Falabella.com': { className: 'bg-green-800 text-green-100', chartColor: '#166534' },
+  Agora: { className: 'bg-blue-100 text-blue-800', chartColor: '#2563eb' },
+  'Mercado Libre': { className: 'bg-amber-100 text-amber-800', chartColor: '#d97706' },
+  Ripley: { className: 'bg-purple-100 text-purple-800', chartColor: '#9333ea' },
+  Linio: { className: 'bg-orange-500 text-orange-100', chartColor: '#ea580c' }
 };
 
 export const CLIENT_DOCUMENT_TYPE_CONFIG: Record<IdentityDocumentType, { label: string }> = {
