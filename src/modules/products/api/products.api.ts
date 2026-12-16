@@ -2,6 +2,8 @@ import { baseApi } from '@/lib/axios/api';
 import type {
   CreateProductPayload,
   CreateProductResponse,
+  DeleteVariantImageRequest,
+  DeleteVariantImageResponse,
   EditProductPayload,
   EditProductResponse,
   GetProductByIdApiResponse,
@@ -63,6 +65,13 @@ export const organizeProductVariantImages = async (
   const response = await baseApi.patch<OrganizeVariantImagesResponse>(
     `/products/${productId}/variants/${variantId}/images`,
     payload
+  );
+  return response.data;
+};
+
+export const deleteProductVariantImage = async ({ productId, variantId, imageId }: DeleteVariantImageRequest) => {
+  const response = await baseApi.delete<DeleteVariantImageResponse>(
+    `/products/${productId}/variants/${variantId}/images/${imageId}`
   );
   return response.data;
 };

@@ -2,6 +2,7 @@ import { useApiMutation } from '@/hooks/common/useApiMutation';
 import { queryClient } from '@/lib/tanstack-query/query-client';
 import {
   createProductAction,
+  deleteProductVariantImageAction,
   editProductAction,
   organizeProductVariantImagesAction,
   uploadProductVariantImageAction
@@ -9,6 +10,8 @@ import {
 import { messages } from '@/modules/products/constants/products.messages';
 import type {
   CreateProductPayload,
+  DeleteVariantImageRequest,
+  DeleteVariantImageResponse,
   EditProductPayload,
   OrganizeVariantImagesRequest,
   OrganizeVariantImagesResponse,
@@ -43,10 +46,17 @@ export const useProductMutation = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.details() })
   });
 
+  const deleteVariantImage = useApiMutation<DeleteVariantImageResponse, DeleteVariantImageRequest>({
+    mutationFn: deleteProductVariantImageAction,
+    successMessage: messages.VARIANT_IMAGE_DELETED,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.details() })
+  });
+
   return {
     createProduct,
     editMutation,
     uploadVariantImage,
-    organizeVariantImages
+    organizeVariantImages,
+    deleteVariantImage
   };
 };
