@@ -1,18 +1,25 @@
 import { useDashboardStats } from '@/hooks/query/dashboard/useDashboardStats';
-import { ColdProductsCard } from '../components/products/cold-products-card';
-import { RankingProductsCard } from '../components/products/ranking-products-card';
 import { DashboardPeriodFilter } from '../components/dashboard-period-filter';
 import { InventorySummarySection } from '../components/inventory/inventory-summary-section';
+import { ColdProductsCard } from '../components/products/cold-products-card';
+import { RankingProductsCard } from '../components/products/ranking-products-card';
 import { SalesChannelsChartCard } from '../components/sales/sales-channels-chart-card';
 import { SalesEvolutionChartCard } from '../components/sales/sales-evolution-chart-card';
 import { SalesSummarySection } from '../components/sales/sales-summary-section';
 import { useDashboardChartData } from '../hooks/use-dashboard-chart-data';
 import { useDashboardPeriod } from '../hooks/use-dashboard-period';
+import { useDashboardTableFilters } from '../hooks/use-dashboard-table-filters';
 import { getSalesPeriodLabel } from '../utils/dashboard.utils';
 
 export const DashboardPage = () => {
   const dashboardPeriod = useDashboardPeriod();
-  const stats = useDashboardStats(dashboardPeriod.period, dashboardPeriod.comparisonPeriod);
+  const tableFilters = useDashboardTableFilters(dashboardPeriod.period);
+  const stats = useDashboardStats(
+    dashboardPeriod.period,
+    dashboardPeriod.comparisonPeriod,
+    tableFilters.rankingFilters,
+    tableFilters.coldProductsFilters
+  );
   const chartData = useDashboardChartData({
     evolution: stats.sales.data?.evolutionChart.data ?? [],
     comparisonEvolution: stats.salesComparison.data?.evolutionChart.data ?? [],
@@ -70,11 +77,24 @@ export const DashboardPage = () => {
           period={dashboardPeriod.selectedPeriodLabel}
           isLoading={stats.ranking.isLoading}
           isError={stats.ranking.isError}
+          orderBy={tableFilters.rankingOrderBy}
+          pageSize={tableFilters.rankingFilters.limit}
+          pagination={stats.ranking.data?._metadata.pagination}
+          onOrderByChange={tableFilters.setRankingOrderBy}
+          onPageChange={tableFilters.setRankingPage}
+          onPageSizeChange={tableFilters.setRankingPageSize}
         />
         <ColdProductsCard
-          products={stats.coldProducts.data?.coldProducts ?? []}
+          coldProducts={stats.coldProducts.data?.coldProducts ?? []}
           isLoading={stats.coldProducts.isLoading}
           isError={stats.coldProducts.isError}
+          orderBy={tableFilters.coldProductsOrderBy}
+          pageSize={tableFilters.coldProductsFilters.limit}
+          pagination={stats.coldProducts.data?.pagination}
+          date={stats.coldProducts.data?.date}
+          onOrderByChange={tableFilters.setColdProductsOrderBy}
+          onPageChange={tableFilters.setColdProductsPage}
+          onPageSizeChange={tableFilters.setColdProductsPageSize}
         />
       </section>
     </main>
