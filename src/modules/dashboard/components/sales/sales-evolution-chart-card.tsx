@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formatCurrency } from '@/lib/currency';
-import type { DashboardChartPoint } from '../../interfaces/dashboard-view.interface';
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import type { DashboardChartPoint } from '../../interfaces/ui';
 import { DashboardError } from '../common/dashboard-error';
 import { PeriodCardTitle } from '../common/period-card-title';
 

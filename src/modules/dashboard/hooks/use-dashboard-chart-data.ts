@@ -1,5 +1,6 @@
-import type { DashboardChartPoint, UseDashboardChartDataParams } from '../interfaces/dashboard-view.interface';
-import { DASHBOARD_MONTHS, toDashboardNumber } from '../utils/dashboard.utils';
+import { DASHBOARD_MONTHS } from '../constants/dashboard.constants';
+import type { DashboardChartPoint, UseDashboardChartDataParams } from '../interfaces/ui';
+import { toDashboardNumber } from '../utils/dashboard.utils';
 
 export const useDashboardChartData = ({
   evolution,
@@ -25,7 +26,7 @@ export const useDashboardChartData = ({
           ? DASHBOARD_MONTHS[date.getMonth()]
           : periodOption === 'monthly'
             ? String(date.getDate())
-            : date.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }),
+            : String(date.getFullYear()),
       current: toDashboardNumber(point.totalRevenue),
       previous: comparison ? toDashboardNumber(comparison.totalRevenue) : null
     };

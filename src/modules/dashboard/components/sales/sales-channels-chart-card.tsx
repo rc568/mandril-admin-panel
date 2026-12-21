@@ -1,8 +1,8 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { formatCurrency } from '@/lib/currency';
 import { SALES_CHANNEL_CONFIG } from '@/modules/orders/constants/order.constants';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatCurrency } from '@/lib/currency';
-import type { SalesChannelStat } from '../../interfaces/dashboard-stats.interface';
+import type { SalesChannelStat } from '../../interfaces/api';
 import { DashboardError } from '../common/dashboard-error';
 import { PeriodCardTitle } from '../common/period-card-title';
 

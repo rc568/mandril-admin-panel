@@ -1,8 +1,8 @@
+import { formatCurrency, formatPercentage } from '@/lib/currency';
+import type { SalesSummary } from '../../interfaces/api';
+import { toDashboardNumber } from '../../utils/dashboard.utils';
 import { DashboardError } from '../common/dashboard-error';
 import { DashboardStatCard } from '../common/dashboard-stat-card';
-import type { SalesSummary } from '../../interfaces/dashboard-stats.interface';
-import { toDashboardNumber } from '../../utils/dashboard.utils';
-import { formatCurrency, formatPercentage } from '@/lib/currency';
 
 interface Props {
   summary?: SalesSummary;

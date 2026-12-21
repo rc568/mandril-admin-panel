@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DashboardPeriodOption } from '../interfaces/dashboard-view.interface';
+import type { DashboardPeriodOption } from '../interfaces/ui';
 import { createComparisonPeriod, createStatsPeriod, getSelectedPeriodLabel } from '../utils/dashboard.utils';
 
 const currentDate = new Date();

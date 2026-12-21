@@ -1,21 +1,7 @@
 import { formatShortDate } from '@/lib/date-utils';
-import type { SalesSummaryResponse, StatsPeriod } from '../interfaces/dashboard-stats.interface';
-import type { DashboardPeriodOption } from '../interfaces/dashboard-view.interface';
-
-export const DASHBOARD_MONTHS = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre'
-] as const;
+import { DASHBOARD_MONTHS, MINIMUM_YEAR } from '../constants/dashboard.constants';
+import type { SalesSummaryResponse, StatsPeriod } from '../interfaces/api';
+import type { DashboardPeriodOption } from '../interfaces/ui';
 
 export const toDashboardNumber = (value: number | string | undefined) => Number(value ?? 0);
 
@@ -41,7 +27,7 @@ export const createComparisonPeriod = (
   year: number,
   month: number
 ): StatsPeriod | undefined => {
-  if (year <= 2020) return undefined;
+  if (year <= MINIMUM_YEAR) return undefined;
   if (option === 'annual') return { view: 'annual', year: year - 1 };
   if (option === 'monthly') return { view: 'monthly', year: year - 1, month };
   return undefined;

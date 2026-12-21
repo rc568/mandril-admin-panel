@@ -1,4 +1,4 @@
-import type { SalesEvolutionPoint } from './dashboard-stats.interface';
+import type { SalesEvolutionPoint } from '../api';
 
 export type DashboardPeriodOption = 'monthly' | 'annual' | 'historical';
 

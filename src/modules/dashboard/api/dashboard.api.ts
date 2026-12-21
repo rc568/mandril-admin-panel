@@ -1,14 +1,16 @@
 import { baseApi } from '@/lib/axios/api';
 import type {
+  ColdProductsFilters,
   ColdProductsResponse,
-  InventoryStats,
+  InventoryResponse,
+  RankingProductsFilters,
   RankingProductsResponse,
   SalesSummaryResponse,
   StatsPeriod
-} from '../interfaces/dashboard-stats.interface';
+} from '../interfaces/api';
 
 export const getInventoryStats = async () => {
-  const response = await baseApi.get<{ inventory: InventoryStats }>('/stats/inventory');
+  const response = await baseApi.get<InventoryResponse>('/stats/inventory');
   return response.data;
 };
 
@@ -17,16 +19,16 @@ export const getSalesSummary = async (period: StatsPeriod) => {
   return response.data;
 };
 
-export const getRankingProducts = async (period: StatsPeriod) => {
+export const getRankingProducts = async (period: StatsPeriod, filters: RankingProductsFilters) => {
   const response = await baseApi.get<RankingProductsResponse>('/stats/products/ranking', {
-    params: { ...period, page: 1, limit: 10, orderBy: 'revenue_desc' }
+    params: { ...period, ...filters }
   });
   return response.data;
 };
 
-export const getColdProducts = async () => {
+export const getColdProducts = async (filters: ColdProductsFilters) => {
   const response = await baseApi.get<ColdProductsResponse>('/stats/products/cold', {
-    params: { page: 1, limit: 10, orderBy: 'name_asc' }
+    params: filters
   });
   return response.data;
 };

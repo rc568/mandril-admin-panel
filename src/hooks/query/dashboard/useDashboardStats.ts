@@ -1,34 +1,52 @@
-import { useQuery } from '@tanstack/react-query';
 import {
-  getColdProducts,
-  getInventoryStats,
-  getRankingProducts,
-  getSalesSummary
-} from '@/modules/dashboard/api/dashboard.api';
-import type { StatsPeriod } from '@/modules/dashboard/interfaces/dashboard-stats.interface';
+  getColdProductsAction,
+  getInventoryStatsAction,
+  getRankingProductsAction,
+  getSalesSummaryAction
+} from '@/modules/dashboard/actions';
+import type { ColdProductsFilters, RankingProductsFilters, StatsPeriod } from '@/modules/dashboard/interfaces/api';
+import { useQuery } from '@tanstack/react-query';
 import { dashboardKeys } from './dashboard.keys';
 
-export const useDashboardStats = (period: StatsPeriod, comparisonPeriod?: StatsPeriod) => {
-  const inventory = useQuery({ queryKey: dashboardKeys.inventory(), queryFn: getInventoryStats, staleTime: 60_000 });
-  const sales = useQuery({
-    queryKey: dashboardKeys.sales(period),
-    queryFn: () => getSalesSummary(period),
+export const useDashboardStats = (
+  period: StatsPeriod,
+  comparisonPeriod: StatsPeriod | undefined,
+  rankingFilters: RankingProductsFilters,
+  coldProductFilters: ColdProductsFilters
+) => {
+  const inventory = useQuery({
+    queryKey: dashboardKeys.inventory(),
+    queryFn: getInventoryStatsAction,
     staleTime: 60_000
   });
+
+  const sales = useQuery({
+    queryKey: dashboardKeys.sales(period),
+    queryFn: () => getSalesSummaryAction({ period }),
+    staleTime: 60_000
+  });
+
   const salesComparison = useQuery({
     queryKey: dashboardKeys.salesComparison(comparisonPeriod),
-    queryFn: () => getSalesSummary(comparisonPeriod!),
+    queryFn: () => getSalesSummaryAction({ period: comparisonPeriod! }),
     enabled: comparisonPeriod !== undefined,
     staleTime: 60_000
   });
+
   const ranking = useQuery({
-    queryKey: dashboardKeys.ranking(period),
-    queryFn: () => getRankingProducts(period),
+    queryKey: dashboardKeys.ranking(period, rankingFilters),
+    queryFn: () => getRankingProductsAction({ period, filters: rankingFilters }),
     staleTime: 60_000
   });
+
   const coldProducts = useQuery({
-    queryKey: dashboardKeys.coldProducts(),
-    queryFn: getColdProducts,
+    queryKey: dashboardKeys.coldProducts(coldProductFilters),
+    queryFn: () => getColdProductsAction({ filters: coldProductFilters }),
+    select: (res) => ({
+      coldProducts: res.coldProducts ?? [],
+      pagination: res._metadata?.pagination,
+      date: res._metadata?.date
+    }),
     staleTime: 60_000
   });
 

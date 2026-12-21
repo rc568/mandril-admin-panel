@@ -1,5 +1,5 @@
 import { formatCurrency } from '@/lib/currency';
-import type { InventoryStats } from '../../interfaces/dashboard-stats.interface';
+import type { InventoryStats } from '../../interfaces/api';
 import { toDashboardNumber } from '../../utils/dashboard.utils';
 import { DashboardError } from '../common/dashboard-error';
 import { DashboardStatCard } from '../common/dashboard-stat-card';

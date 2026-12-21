@@ -1,6 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { DashboardPeriodOption } from '../interfaces/dashboard-view.interface';
-import { DASHBOARD_MONTHS } from '../utils/dashboard.utils';
+import { DASHBOARD_MONTHS } from '../constants/dashboard.constants';
+import type { DashboardPeriodOption } from '../interfaces/ui';
 
 interface Props {
   option: DashboardPeriodOption;
