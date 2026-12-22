@@ -25,7 +25,7 @@ export const useDashboardChartData = ({
         periodOption === 'annual'
           ? DASHBOARD_MONTHS[date.getMonth()]
           : periodOption === 'monthly'
-            ? String(date.getDate())
+            ? new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short' }).format(date)
             : String(date.getFullYear()),
       current: toDashboardNumber(point.totalRevenue),
       previous: comparison ? toDashboardNumber(comparison.totalRevenue) : null

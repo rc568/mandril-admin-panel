@@ -38,10 +38,15 @@ export const SalesEvolutionChartCard = ({
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data} margin={{ top: 8, right: 12, left: 12, bottom: 4 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-              <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} tickFormatter={(value: number) => formatCurrency(value)} width={88} />
-              <Tooltip formatter={(value) => formatCurrency(Number(value ?? 0))} />
-              <Legend />
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} tickMargin={8} />
+              <YAxis tick={{ fontSize: 11 }} tickFormatter={(value: number) => formatCurrency(value)} width={88} />
+              <Tooltip
+                formatter={(value) => formatCurrency(Number(value ?? 0))}
+                contentStyle={{ fontSize: '0.75rem', padding: '0.375rem 0.625rem', borderRadius: '0.5rem' }}
+                labelStyle={{ fontSize: '0.75rem', marginBottom: '0.125rem' }}
+                itemStyle={{ padding: 0 }}
+              />
+              <Legend wrapperStyle={{ fontSize: '0.75rem', paddingTop: '0.25rem' }} iconSize={9} />
               <Line
                 type="monotone"
                 dataKey="current"
