@@ -10,8 +10,8 @@ interface Props {
 
 export const DashboardStatCard = ({ title, value, caption, period }: Props) => (
   <Card>
-    <CardHeader className="pb-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <CardHeader>
+      <div className="space-y-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         {period && (
           <Badge variant="secondary" className="font-normal text-muted-foreground">

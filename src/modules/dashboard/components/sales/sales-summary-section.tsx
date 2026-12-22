@@ -20,7 +20,7 @@ export const SalesSummarySection = ({ summary, period, isError }: Props) => (
         <DashboardStatCard
           title="Ingresos netos"
           value={summary ? formatCurrency(toDashboardNumber(summary.totalRevenue)) : '—'}
-          caption="Retornos descontados"
+          caption="Devoluciones descontadas"
           period={period}
         />
         <DashboardStatCard
@@ -39,9 +39,9 @@ export const SalesSummarySection = ({ summary, period, isError }: Props) => (
           period={period}
         />
         <DashboardStatCard
-          title="Operaciones completadas"
+          title="Ventas completadas"
           value={summary ? toDashboardNumber(summary.ordersCount).toLocaleString('es-PE') : '—'}
-          caption="Incluye órdenes de retorno"
+          caption="Incluye devoluciones"
           period={period}
         />
       </div>
