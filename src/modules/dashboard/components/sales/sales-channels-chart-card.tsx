@@ -9,17 +9,17 @@ import { PeriodCardTitle } from '../common/period-card-title';
 interface Props {
   channels: SalesChannelStat[];
   period: string;
-  isLoading: boolean;
+  isPending: boolean;
   isError: boolean;
 }
 
-export const SalesChannelsChartCard = ({ channels, period, isLoading, isError }: Props) => (
+export const SalesChannelsChartCard = ({ channels, period, isPending, isError }: Props) => (
   <Card>
     <CardHeader>
       <PeriodCardTitle title="Ingresos por canal" period={period} />
     </CardHeader>
     <CardContent>
-      {isLoading ? (
+      {isPending ? (
         <p className="py-16 text-center text-sm text-muted-foreground">Cargando canales…</p>
       ) : isError ? (
         <DashboardError message="No se pudieron cargar los canales." />

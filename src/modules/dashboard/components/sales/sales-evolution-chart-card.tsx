@@ -10,7 +10,7 @@ interface Props {
   period: string;
   currentSeriesLabel: string;
   comparisonSeriesLabel?: string;
-  isLoading: boolean;
+  isPending: boolean;
   isError: boolean;
 }
 
@@ -19,7 +19,7 @@ export const SalesEvolutionChartCard = ({
   period,
   currentSeriesLabel,
   comparisonSeriesLabel,
-  isLoading,
+  isPending,
   isError
 }: Props) => (
   <Card>
@@ -27,7 +27,7 @@ export const SalesEvolutionChartCard = ({
       <PeriodCardTitle title="Evolución de ingresos" period={period} />
     </CardHeader>
     <CardContent>
-      {isLoading ? (
+      {isPending ? (
         <p className="py-16 text-center text-sm text-muted-foreground">Cargando evolución…</p>
       ) : isError ? (
         <DashboardError message="No se pudo cargar la evolución." />
