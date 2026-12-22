@@ -58,13 +58,13 @@ export const DashboardPage = () => {
           comparisonSeriesLabel={
             dashboardPeriod.comparisonPeriod ? `${dashboardPeriod.year - 1} · ingresos` : undefined
           }
-          isLoading={stats.sales.isLoading}
+          isPending={stats.sales.isPending}
           isError={stats.sales.isError}
         />
         <SalesChannelsChartCard
           channels={stats.sales.data?.distributionChart.data ?? []}
           period={salesPeriodLabel}
-          isLoading={stats.sales.isLoading}
+          isPending={stats.sales.isPending}
           isError={stats.sales.isError}
         />
       </section>
@@ -75,7 +75,7 @@ export const DashboardPage = () => {
         <RankingProductsCard
           products={stats.ranking.data?.rankingProducts ?? []}
           period={dashboardPeriod.selectedPeriodLabel}
-          isLoading={stats.ranking.isLoading}
+          isPending={stats.ranking.isPending}
           isError={stats.ranking.isError}
           orderBy={tableFilters.rankingOrderBy}
           pageSize={tableFilters.rankingFilters.limit}
@@ -86,7 +86,7 @@ export const DashboardPage = () => {
         />
         <ColdProductsCard
           coldProducts={stats.coldProducts.data?.coldProducts ?? []}
-          isLoading={stats.coldProducts.isLoading}
+          isPending={stats.coldProducts.isPending}
           isError={stats.coldProducts.isError}
           orderBy={tableFilters.coldProductsOrderBy}
           pageSize={tableFilters.coldProductsFilters.limit}

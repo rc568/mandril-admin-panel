@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/currency';
 import type { RankingProduct, RankingProductsOrderBy, StatsPageSize, StatsPagination } from '../../interfaces/api';
@@ -11,7 +12,7 @@ import { PeriodCardTitle } from '../common/period-card-title';
 interface Props {
   products: RankingProduct[];
   period: string;
-  isLoading: boolean;
+  isPending: boolean;
   isError: boolean;
   orderBy: RankingProductsOrderBy;
   pageSize: StatsPageSize;
@@ -33,7 +34,7 @@ const orderOptions: { value: RankingProductsOrderBy; label: string }[] = [
 export const RankingProductsCard = ({
   products,
   period,
-  isLoading,
+  isPending,
   isError,
   orderBy,
   pageSize,
@@ -64,7 +65,12 @@ export const RankingProductsCard = ({
       {isError ? (
         <DashboardError message="No se pudo cargar el ranking." />
       ) : (
-        <Table>
+        <Table className="table-fixed">
+          <colgroup>
+            <col className="w-[68%]" />
+            <col className="w-[14%]" />
+            <col className="w-[25%]" />
+          </colgroup>
           <TableHeader>
             <TableRow>
               <TableHead>Producto / variante</TableHead>
@@ -73,32 +79,52 @@ export const RankingProductsCard = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {products.map((product) => (
-              <TableRow key={product.variantId}>
-                <TableCell>
-                  <p className="font-medium">{product.productName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {product.code}
-                    {product.variantAttributes?.length
-                      ? ` · ${product.variantAttributes.map((attribute) => attribute.value).join(' / ')}`
-                      : ''}
-                  </p>
-                </TableCell>
-                <TableCell className="text-right">
-                  {toDashboardNumber(product.totalQuantitySold).toLocaleString('es-PE')}
-                </TableCell>
-                <TableCell className="text-right">{formatCurrency(toDashboardNumber(product.totalRevenue))}</TableCell>
-              </TableRow>
-            ))}
+            {isPending && products.length === 0
+              ? Array.from({ length: pageSize }, (_, index) => (
+                  <TableRow key={`ranking-placeholder-${index}`}>
+                    <TableCell>
+                      <Skeleton className="mb-2 h-4 w-2/3" />
+                      <Skeleton className="h-3 w-1/3" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="ml-auto h-4 w-12" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="ml-auto h-4 w-20" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              : products.map((product) => (
+                  <TableRow key={product.variantId}>
+                    <TableCell>
+                      <p className="truncate font-medium" title={product.productName}>
+                        {product.productName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {product.code}
+                        {product.variantAttributes?.length
+                          ? ` · ${product.variantAttributes.map((attribute) => attribute.value).join(' / ')}`
+                          : ''}
+                      </p>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {toDashboardNumber(product.totalQuantitySold).toLocaleString('es-PE')}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(toDashboardNumber(product.totalRevenue))}
+                    </TableCell>
+                  </TableRow>
+                ))}
           </TableBody>
         </Table>
       )}
-      {!isLoading && !isError && products.length === 0 && (
+      {!isPending && !isError && products.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">No hay ventas registradas en este período.</p>
       )}
       <DashboardTablePagination
         pagination={pagination}
         pageSize={pageSize}
+        isPending={isPending}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
       />
