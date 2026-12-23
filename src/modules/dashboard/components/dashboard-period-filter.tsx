@@ -90,7 +90,7 @@ export const DashboardPeriodFilter = ({
   onEndDateChange
 }: Props) => (
   <Card className="w-full gap-0 py-0 lg:w-auto">
-    <CardHeader className="flex flex-row items-center gap-2 border-b px-3 py-2.5">
+    <CardHeader className="flex flex-row items-center gap-2 px-3 py-2.5">
       <ChartNoAxesCombined className="size-4 text-primary" aria-hidden="true" />
       <CardTitle className="text-sm font-medium">Período de análisis</CardTitle>
     </CardHeader>
@@ -109,7 +109,7 @@ export const DashboardPeriodFilter = ({
 
       {(option === 'monthly' || option === 'annual') && (
         <Select value={String(year)} onValueChange={(value) => onYearChange(Number(value))}>
-          <SelectTrigger className="h-9 w-full sm:w-[112px]" aria-label="Año">
+          <SelectTrigger className="h-9 w-full sm:w-28" aria-label="Año">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
