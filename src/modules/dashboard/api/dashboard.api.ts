@@ -5,6 +5,7 @@ import type {
   InventoryResponse,
   RankingProductsFilters,
   RankingProductsResponse,
+  SalesStatsPeriod,
   SalesSummaryResponse,
   StatsPeriod
 } from '../interfaces/api';
@@ -14,7 +15,7 @@ export const getInventoryStats = async () => {
   return response.data;
 };
 
-export const getSalesSummary = async (period: StatsPeriod) => {
+export const getSalesSummary = async (period: SalesStatsPeriod) => {
   const response = await baseApi.get<SalesSummaryResponse>('/stats/sales/summary', { params: period });
   return response.data;
 };

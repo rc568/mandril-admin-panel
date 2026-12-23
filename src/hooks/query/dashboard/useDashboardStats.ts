@@ -4,13 +4,19 @@ import {
   getRankingProductsAction,
   getSalesSummaryAction
 } from '@/modules/dashboard/actions';
-import type { ColdProductsFilters, RankingProductsFilters, StatsPeriod } from '@/modules/dashboard/interfaces/api';
+import type {
+  ColdProductsFilters,
+  RankingProductsFilters,
+  SalesStatsPeriod,
+  StatsPeriod
+} from '@/modules/dashboard/interfaces/api';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { dashboardKeys } from './dashboard.keys';
 
 export const useDashboardStats = (
-  period: StatsPeriod,
-  comparisonPeriod: StatsPeriod | undefined,
+  period: SalesStatsPeriod | undefined,
+  comparisonPeriod: SalesStatsPeriod | undefined,
+  rankingPeriod: StatsPeriod,
   rankingFilters: RankingProductsFilters,
   coldProductFilters: ColdProductsFilters
 ) => {
@@ -22,7 +28,8 @@ export const useDashboardStats = (
 
   const sales = useQuery({
     queryKey: dashboardKeys.sales(period),
-    queryFn: () => getSalesSummaryAction({ period }),
+    queryFn: () => getSalesSummaryAction({ period: period! }),
+    enabled: period !== undefined,
     staleTime: 60_000
   });
 
@@ -34,8 +41,8 @@ export const useDashboardStats = (
   });
 
   const ranking = useQuery({
-    queryKey: dashboardKeys.ranking(period, rankingFilters),
-    queryFn: () => getRankingProductsAction({ period, filters: rankingFilters }),
+    queryKey: dashboardKeys.ranking(rankingPeriod, rankingFilters),
+    queryFn: () => getRankingProductsAction({ period: rankingPeriod, filters: rankingFilters }),
     placeholderData: keepPreviousData,
     staleTime: 60_000
   });
