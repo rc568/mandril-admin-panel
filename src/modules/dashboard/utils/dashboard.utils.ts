@@ -1,11 +1,11 @@
 import { formatShortDate } from '@/lib/date-utils';
 import { DASHBOARD_MONTHS, MINIMUM_YEAR } from '../constants/dashboard.constants';
 import type { SalesSummaryResponse, StatsPeriod } from '../interfaces/api';
-import type { DashboardPeriodOption } from '../interfaces/ui';
+import type { DashboardPresetPeriodOption } from '../interfaces/ui';
 
 export const toDashboardNumber = (value: number | string | undefined) => Number(value ?? 0);
 
-export const getSelectedPeriodLabel = (option: DashboardPeriodOption, year: number, month: number) => {
+export const getSelectedPeriodLabel = (option: DashboardPresetPeriodOption, year: number, month: number) => {
   if (option === 'historical') return 'Histórico';
   if (option === 'annual') return `Año ${year}`;
   return `${DASHBOARD_MONTHS[month - 1]} ${year}`;
@@ -16,14 +16,14 @@ export const getSalesPeriodLabel = (response: SalesSummaryResponse | undefined, 
   return range ? `${formatShortDate(range.start)} – ${formatShortDate(range.end)}` : fallback;
 };
 
-export const createStatsPeriod = (option: DashboardPeriodOption, year: number, month: number): StatsPeriod => {
+export const createStatsPeriod = (option: DashboardPresetPeriodOption, year: number, month: number): StatsPeriod => {
   if (option === 'historical') return { view: 'historical' };
   if (option === 'annual') return { view: 'annual', year };
   return { view: 'monthly', year, month };
 };
 
 export const createComparisonPeriod = (
-  option: DashboardPeriodOption,
+  option: DashboardPresetPeriodOption,
   year: number,
   month: number
 ): StatsPeriod | undefined => {

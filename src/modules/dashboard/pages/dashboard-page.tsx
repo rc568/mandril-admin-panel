@@ -13,10 +13,11 @@ import { getSalesPeriodLabel } from '../utils/dashboard.utils';
 
 export const DashboardPage = () => {
   const dashboardPeriod = useDashboardPeriod();
-  const tableFilters = useDashboardTableFilters(dashboardPeriod.period);
+  const tableFilters = useDashboardTableFilters(dashboardPeriod.rankingPeriod);
   const stats = useDashboardStats(
     dashboardPeriod.period,
     dashboardPeriod.comparisonPeriod,
+    dashboardPeriod.rankingPeriod,
     tableFilters.rankingFilters,
     tableFilters.coldProductsFilters
   );
@@ -29,7 +30,7 @@ export const DashboardPage = () => {
 
   return (
     <main className="space-y-6 p-4 md:p-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Resumen de ventas e inventario</p>
@@ -38,9 +39,14 @@ export const DashboardPage = () => {
           option={dashboardPeriod.option}
           year={dashboardPeriod.year}
           month={dashboardPeriod.month}
+          startDate={dashboardPeriod.startDate}
+          endDate={dashboardPeriod.endDate}
+          isRangeValid={dashboardPeriod.isRangeValid}
           onOptionChange={dashboardPeriod.setOption}
           onYearChange={dashboardPeriod.setYear}
           onMonthChange={dashboardPeriod.setMonth}
+          onStartDateChange={dashboardPeriod.setStartDate}
+          onEndDateChange={dashboardPeriod.setEndDate}
         />
       </header>
 
@@ -54,17 +60,21 @@ export const DashboardPage = () => {
         <SalesEvolutionChartCard
           data={chartData}
           period={salesPeriodLabel}
-          currentSeriesLabel={`${dashboardPeriod.option === 'historical' ? 'Histórico' : dashboardPeriod.year} · ingresos`}
+          currentSeriesLabel={`${dashboardPeriod.option === 'range' ? 'Rango seleccionado' : dashboardPeriod.option === 'historical' ? 'Histórico' : dashboardPeriod.year} · ingresos`}
           comparisonSeriesLabel={
-            dashboardPeriod.comparisonPeriod ? `${dashboardPeriod.year - 1} · ingresos` : undefined
+            dashboardPeriod.comparisonPeriod
+              ? dashboardPeriod.option === 'range'
+                ? 'Período anterior · ingresos'
+                : `${dashboardPeriod.year - 1} · ingresos`
+              : undefined
           }
-          isPending={stats.sales.isPending}
+          isPending={stats.sales.isPending && dashboardPeriod.isRangeValid}
           isError={stats.sales.isError}
         />
         <SalesChannelsChartCard
           channels={stats.sales.data?.distributionChart.data ?? []}
           period={salesPeriodLabel}
-          isPending={stats.sales.isPending}
+          isPending={stats.sales.isPending && dashboardPeriod.isRangeValid}
           isError={stats.sales.isError}
         />
       </section>
@@ -74,7 +84,7 @@ export const DashboardPage = () => {
       <section className="grid gap-4 xl:grid-cols-2">
         <RankingProductsCard
           products={stats.ranking.data?.rankingProducts ?? []}
-          period={dashboardPeriod.selectedPeriodLabel}
+          period={dashboardPeriod.rankingPeriodLabel}
           isPending={stats.ranking.isPending}
           isError={stats.ranking.isError}
           orderBy={tableFilters.rankingOrderBy}

@@ -7,7 +7,7 @@ export const useDashboardChartData = ({
   comparisonEvolution,
   periodOption
 }: UseDashboardChartDataParams): DashboardChartPoint[] => {
-  return evolution.map((point) => {
+  return evolution.map((point, index) => {
     const date = new Date(point.period);
     const key =
       periodOption === 'annual'
@@ -15,10 +15,13 @@ export const useDashboardChartData = ({
         : periodOption === 'monthly'
           ? date.getDate()
           : date.toISOString().slice(0, 10);
-    const comparison = comparisonEvolution.find((item) => {
-      const comparisonDate = new Date(item.period);
-      return (periodOption === 'annual' ? comparisonDate.getMonth() : comparisonDate.getDate()) === key;
-    });
+    const comparison =
+      periodOption === 'range'
+        ? comparisonEvolution[index]
+        : comparisonEvolution.find((item) => {
+            const comparisonDate = new Date(item.period);
+            return (periodOption === 'annual' ? comparisonDate.getMonth() : comparisonDate.getDate()) === key;
+          });
 
     return {
       label:
@@ -26,7 +29,9 @@ export const useDashboardChartData = ({
           ? DASHBOARD_MONTHS[date.getMonth()]
           : periodOption === 'monthly'
             ? new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short' }).format(date)
-            : String(date.getFullYear()),
+            : periodOption === 'range'
+              ? new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short' }).format(date)
+              : String(date.getFullYear()),
       current: toDashboardNumber(point.totalRevenue),
       previous: comparison ? toDashboardNumber(comparison.totalRevenue) : null
     };

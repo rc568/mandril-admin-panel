@@ -3,6 +3,8 @@ export type StatsPeriod =
   | { view: 'annual'; year: number }
   | { view: 'monthly'; year: number; month: number };
 
+export type SalesStatsPeriod = StatsPeriod | { view: 'range'; startDate: string; endDate: string };
+
 export type StatsPageSize = 10 | 24 | 48;
 export type RankingProductsOrderBy =
   | 'quantity_asc'
@@ -72,7 +74,7 @@ export interface SalesChannelStat {
 
 export interface SalesSummaryResponse {
   _metadata: {
-    view: StatsPeriod['view'];
+    view: SalesStatsPeriod['view'];
     range: { start: string; end: string };
     daysDifference?: number;
   };
